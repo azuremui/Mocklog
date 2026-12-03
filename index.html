@@ -200,8 +200,9 @@ input::placeholder{color:var(--sub);opacity:.7}
 .side nav button.run::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--omr);margin-left:auto}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-160%);background:var(--ink);color:var(--card);
   padding:13px 20px;border-radius:14px;font-weight:700;font-size:15px;z-index:50;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast:not(.show){visibility:hidden;pointer-events:none}
 #toast.show{transform:translate(-50%,0)}
-@media (prefers-reduced-motion:no-preference){ #toast{transition:transform .25s} .ring .bar2{transition:stroke-dashoffset .25s linear} }
+@media (prefers-reduced-motion:no-preference){ #toast{transition:transform .25s,visibility .25s} .ring .bar2{transition:stroke-dashoffset .25s linear} }
 /* 풀이 시간 측정 */
 .swrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:10px 0}
 .swrow + .swrow{border-top:1px solid var(--line)}
@@ -389,9 +390,10 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;border
 #undoBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translate(-50%,160%);z-index:60;
   display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--card);border-radius:14px;padding:10px 10px 10px 16px;
   box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:calc(100vw - 24px);font-size:14px;font-weight:600}
+#undoBar:not(.show){visibility:hidden;pointer-events:none}
 #undoBar.show{transform:translate(-50%,0)}
 #undoBar button{border:0;border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;padding:8px 14px;white-space:nowrap}
-@media (prefers-reduced-motion:no-preference){ #undoBar{transition:transform .25s} }
+@media (prefers-reduced-motion:no-preference){ #undoBar{transition:transform .25s,visibility .25s} }
 @media (min-width:700px) and (min-height:560px){ #undoBar{bottom:calc(env(safe-area-inset-bottom,0px) + 24px)} }
 .selbar .btn{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:14px}
 .selbar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;padding:10px 0;background:var(--paper);z-index:3}
@@ -401,6 +403,33 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;border
 .exam.picked{box-shadow:inset 0 0 0 2px var(--omr)}
 .exam.picked .ck,.wbitem.picked .ck{background:var(--omr);border-color:var(--omr)}
 .btn.danger.fill{background:var(--danger);color:#fff;border-color:var(--danger)}
+
+/* 캘린더·회차 */
+.tt-k.dim{opacity:.45}
+.tt-k .tag2{font-size:9px;font-weight:700;opacity:.9}
+.fchip.offd{text-decoration:line-through;color:var(--sub);border-style:dashed}
+.fchip.past{opacity:.55}
+.calhead{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+.calhead b{font-size:18px;min-width:120px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:var(--card);border-radius:16px;padding:8px 6px}
+.cal-h{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:2px 0 4px}
+.cal-h.sun,.cal-n.sun{color:var(--omr)}
+.cal-d{min-height:64px;border:0;border-radius:8px;background:var(--field);padding:3px;display:flex;flex-direction:column;gap:2px;align-items:stretch;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.cal-d.other{opacity:.4}
+.cal-d.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.cal-n{font-size:12px;font-weight:700;padding:0 2px}
+.cal-d.today .cal-n{background:var(--ink);color:var(--card);border-radius:6px;align-self:flex-start;padding:0 5px}
+.cal-bar{height:6px;border-radius:3px;font-size:10px;line-height:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#1c2130;font-weight:700}
+.cal-bar.off{border:1px dashed var(--sub);height:6px}
+.cal-ex{height:6px;border-radius:3px;background:var(--omr);font-size:10px;line-height:14px;overflow:hidden;white-space:nowrap;color:#fff;font-weight:700}
+.cal-more{font-size:10px;color:var(--sub);padding:0 2px}
+@media (min-width:700px) and (min-height:560px){
+  .cal{gap:5px;padding:12px}
+  .cal-d{min-height:96px;padding:5px}
+  .cal-n{font-size:14px}
+  .cal-bar,.cal-ex{height:auto;padding:1px 5px;font-size:11px;line-height:16px}
+  .cal-bar.off{height:auto;color:var(--sub);text-decoration:line-through}
+}
 
 /* 회차별 성적표 */
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
@@ -1021,7 +1050,7 @@ const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m;
 const dur = m => m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}` : `${m}분`;
 function todayCard(){
   const d = new Date(), wd = d.getDay(), now = hhmm(d), nowM = d.getHours() * 60 + d.getMinutes();
-  const list = data.settings.tt.classes.filter(c => c.days.includes(wd) && c.start && c.end).sort((a, b) => a.start.localeCompare(b.start));
+  const tIso = isoOf(d), list = data.settings.tt.classes.filter(c => c.start && c.end && classOn(c, tIso).st === 'on').sort((a, b) => a.start.localeCompare(b.start));
   const head = `<div class="row between" style="margin-bottom:6px"><h2 style="margin:0">오늘의 수업</h2><span class="sub">${TT_DAYS[wd]}요일${list.length ? `, 수업 ${list.length}개` : ''}</span></div>`;
   let body;
   if (!list.length) body = `<p class="sub" style="margin:0">오늘은 수업이 없어요.</p>`;
@@ -1031,7 +1060,7 @@ function todayCard(){
     body = list.map(c => {
       const done = c.end <= now, on = c.start <= now && now < c.end;
       const st = on ? `진행 중, ${dur(toMin(c.end) - nowM)} 남음` : done ? '끝남' : c === nextC ? `${dur(toMin(c.start) - nowM)} 후 시작` : '';
-      const where = [ttWhere(c), c.teacher ? `${c.teacher} 선생님` : ''].filter(Boolean).join(', ');
+      const o = classOn(c, tIso), where = [o.n ? `${o.n}/${o.total}회차` : '', ttWhere(c), c.teacher ? `${c.teacher} 선생님` : ''].filter(Boolean).join(', ');
       return `<button class="tdrow ${done ? 'done' : ''} ${on ? 'now' : ''}" data-act="tab" data-tab="tt" aria-label="${esc(c.subj)} ${c.start}부터 ${c.end}까지 ${esc(st)}">
         <i style="background:${c.color}"></i><span class="grow"><b>${esc(c.subj)}</b><span class="sub">${c.start}–${c.end}${where ? `, ${esc(where)}` : ''}</span></span>
         <span class="tdst">${st}</span></button>`; }).join('');
@@ -2101,32 +2130,117 @@ function normTT(t){
     classes: Array.isArray(o.classes) ? o.classes.filter(c => c && c.id).map(c => ({
       id:c.id, subj:c.subj || '수업', kind:c.kind === '인강' ? '인강' : '학원', place:c.place || '', teacher:c.teacher || '',
       days:Array.isArray(c.days) ? c.days.filter(d => d >= 0 && d <= 6) : [], start:c.start || '', end:c.end || '',
+      startDate:/^\d{4}-\d{2}-\d{2}$/.test(c.startDate || '') ? c.startDate : '', count:Number(c.count) > 0 ? Math.round(Number(c.count)) : null,
+      off:Array.isArray(c.off) ? c.off.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)) : [],
       period:['am','pm','eve'].includes(c.period) ? c.period : 'pm', color:c.color || TT_COLORS[5]})) : [],
   };
 }
 // 시작 시각으로 칸 제안: 12시 전 오전, 18시 전 오후, 그 뒤 저녁 (등록할 때 직접 바꿀 수 있음)
 const ttPeriodOf = start => !start ? 'pm' : start < '12:00' ? 'am' : start < '18:00' ? 'pm' : 'eve';
+const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayIso = () => isoOf(new Date());
+const hasRange = c => !!(c.startDate && c.count && c.days.length);
+// 시작일부터 수업 요일을 차례로 세되, 휴강일은 건너뛰고 총 횟수를 채움 (휴강하면 끝나는 날이 뒤로 밀림)
+const _sessCache = new Map();
+function classSessions(c){
+  if (!hasRange(c)) return null;
+  const key = `${c.id}|${c.startDate}|${c.count}|${c.days.join()}|${(c.off || []).join()}`;
+  if (_sessCache.has(key)) return _sessCache.get(key);
+  const off = new Set(c.off || []), out = [], d = toDate(c.startDate);
+  for (let guard = 0; out.length < c.count && guard < 3000; guard++){
+    const iso = isoOf(d);
+    if (c.days.includes(d.getDay()) && !off.has(iso)) out.push(iso);
+    d.setDate(d.getDate() + 1);
+  }
+  _sessCache.set(key, out); return out;
+}
+// 그날의 상태: on(수업, n회차) / off(휴강) / before / after / none
+function classOn(c, iso){
+  const dow = toDate(iso).getDay();
+  if (!c.days.includes(dow)) return {st:'none'};
+  const S = classSessions(c);
+  if (!S) return {st:'on', n:null};
+  const i = S.indexOf(iso);
+  if (i >= 0) return {st:'on', n:i + 1, total:c.count};
+  if (iso < c.startDate) return {st:'before'};
+  if ((c.off || []).includes(iso) && iso <= S[S.length - 1]) return {st:'off'};
+  return {st:'after'};
+}
+function weekIsos(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - d.getDay()); return Array.from({length:7}, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return isoOf(x); }); }
+const mdw = iso => { const d = toDate(iso); return `${d.getMonth() + 1}/${d.getDate()}(${TT_DAYS[d.getDay()]})`; };
 const ttTime = c => c.start && c.end ? `${c.start}–${c.end}` : (c.start || '');
 const ttWhere = c => c.place ? (c.kind === '인강' ? `인강 ${c.place}` : c.place) : (c.kind === '인강' ? '인강' : '');
 function ttCell(d, per){
   return data.settings.tt.classes.filter(c => c.period === per && c.days.includes(d)).sort((a, b) => (a.start || '').localeCompare(b.start || ''));
 }
 function renderTT(){
-  const t = data.settings.tt, today = new Date().getDay();
-  let h = `<div class="ttbar"><button class="btn" data-act="tt-new">수업 추가</button><button class="btn ghost" data-act="tt-img">이미지로 저장</button></div>`;
-  h += `<div class="tt" role="table" aria-label="주간 시간표"><div></div>${TT_DAYS.map((d, i) => `<div class="tt-h ${i === today ? 'today' : ''} ${i === 0 ? 'sun' : ''}" role="columnheader">${d}</div>`).join('')}`;
+  const view = state.ttView || 'week';
+  let h = `<div class="seg" role="tablist" style="margin-top:4px"><button role="tab" class="${view === 'week' ? 'on' : ''}" aria-selected="${view === 'week'}" data-act="tt-view" data-v="week">주간</button><button role="tab" class="${view === 'month' ? 'on' : ''}" aria-selected="${view === 'month'}" data-act="tt-view" data-v="month">월간</button></div>`;
+  h += `<div class="ttbar"><button class="btn" data-act="tt-new">수업 추가</button>${view === 'week' ? `<button class="btn ghost" data-act="tt-img">이미지로 저장</button>` : ''}</div>`;
+  return h + (view === 'month' ? renderCal() : renderWeek());
+}
+function renderWeek(){
+  const t = data.settings.tt, today = new Date().getDay(), W = weekIsos();
+  let h = `<div class="tt" role="table" aria-label="주간 시간표"><div></div>${TT_DAYS.map((d, i) => `<div class="tt-h ${i === today ? 'today' : ''} ${i === 0 ? 'sun' : ''}" role="columnheader">${d}</div>`).join('')}`;
   const band = label => `<div class="tt-band">${label}</div>`;
   TT_PER.forEach(([per, label], pi) => {
     if (pi === 1) h += band('점심');
     if (pi === 2) h += band('저녁');
-    h += `<div class="tt-l">${label}</div>` + TT_DAYS.map((d, i) => `<div class="tt-c ${i === today ? 'today' : ''}" role="cell" aria-label="${d}요일 ${label}">${ttCell(i, per).map(c =>
-      `<button class="tt-k" style="background:${c.color}" data-act="tt-edit" data-id="${c.id}" aria-label="${esc(c.subj)} ${esc(ttTime(c))} ${esc(ttWhere(c))} ${esc(c.teacher)}">
-        <b>${esc(c.subj)}</b><span class="t1">${esc(c.start)}</span><span class="t2">${esc(ttTime(c))}</span>${ttWhere(c) ? `<span class="w">${esc(ttWhere(c))}</span>` : ''}${c.teacher ? `<span class="w">${esc(c.teacher)} 선생님</span>` : ''}</button>`).join('')}</div>`).join('');
+    h += `<div class="tt-l">${label}</div>` + TT_DAYS.map((d, i) => `<div class="tt-c ${i === today ? 'today' : ''}" role="cell" aria-label="${d}요일 ${label}">${ttCell(i, per).map(c => {
+      const o = classOn(c, W[i]), dim = o.st !== 'on', tag = o.st === 'on' && o.n ? `${o.n}/${o.total}회` : o.st === 'off' ? '휴강' : o.st === 'before' ? '시작 전' : o.st === 'after' ? '종료' : '';
+      return `<button class="tt-k ${dim ? 'dim' : ''}" style="background:${c.color}" data-act="tt-edit" data-id="${c.id}" aria-label="${esc(c.subj)} ${esc(ttTime(c))} ${esc(ttWhere(c))} ${esc(c.teacher)} ${tag}">
+        <b>${esc(c.subj)}</b><span class="t1">${esc(c.start)}</span><span class="t2">${esc(ttTime(c))}</span>${ttWhere(c) ? `<span class="w">${esc(ttWhere(c))}</span>` : ''}${c.teacher ? `<span class="w">${esc(c.teacher)} 선생님</span>` : ''}${tag ? `<span class="tag2">${tag}</span>` : ''}</button>`; }).join('')}</div>`).join('');
   });
   h += `</div>`;
   if (!t.classes.length) h += `<p class="sub" style="text-align:center;margin:14px 0">"수업 추가"로 학원이나 인강 수업을 등록해 보세요.</p>`;
-  else if (!isWide()) h += `<p class="hint" style="text-align:center;margin:10px 0">수업을 누르면 학원·선생님 정보를 보고 고칠 수 있어요.</p>`;
+  else if (!isWide()) h += `<p class="hint" style="text-align:center;margin:10px 0">수업을 누르면 학원·선생님 정보와 진행 회차를 보고 고칠 수 있어요.</p>`;
   return h;
+}
+function calDay(iso){
+  const classes = data.settings.tt.classes.map(c => ({c, o:classOn(c, iso)})).filter(x => x.o.st === 'on' || x.o.st === 'off').sort((a, b) => (a.c.start || '').localeCompare(b.c.start || ''));
+  const exams = data.exams.filter(e => !e.loose && e.date === iso);
+  return {classes, exams};
+}
+function renderCal(){
+  const now = new Date(), ym = state.calMonth || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2,'0')}`;
+  const [Y, M] = ym.split('-').map(Number), first = new Date(Y, M - 1, 1), start = new Date(first); start.setDate(1 - first.getDay());
+  const tIso = todayIso(), sel = state.calSel || tIso, wide = isWide();
+  let h = `<div class="calhead"><button class="nnav" data-act="cal-step" data-d="-1" aria-label="이전 달">‹</button><b>${Y}년 ${M}월</b><button class="nnav" data-act="cal-step" data-d="1" aria-label="다음 달">›</button><button class="btn sm ghost" data-act="cal-today" style="margin-left:auto">오늘</button></div>`;
+  h += `<div class="cal" role="grid" aria-label="${Y}년 ${M}월">${TT_DAYS.map((d, i) => `<div class="cal-h ${i === 0 ? 'sun' : ''}">${d}</div>`).join('')}`;
+  for (let k = 0; k < 42; k++){
+    const d = new Date(start); d.setDate(start.getDate() + k);
+    if (k >= 35 && d.getMonth() !== M - 1) break;
+    const iso = isoOf(d), {classes, exams} = calDay(iso), other = d.getMonth() !== M - 1;
+    const max = wide ? 4 : 3, items = [...exams.map(e => ({e})), ...classes];
+    h += `<button class="cal-d ${other ? 'other' : ''} ${iso === tIso ? 'today' : ''} ${iso === sel ? 'sel' : ''}" data-act="cal-sel" data-v="${iso}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일, 수업 ${classes.filter(x => x.o.st === 'on').length}개${exams.length ? `, 시험 ${exams.length}개` : ''}">
+      <span class="cal-n ${d.getDay() === 0 ? 'sun' : ''}">${d.getDate()}</span>
+      ${items.slice(0, max).map(x => x.e ? `<span class="cal-ex">${wide ? esc(short(examName(x.e))) : ''}</span>`
+          : `<span class="cal-bar ${x.o.st === 'off' ? 'off' : ''}" style="background:${x.o.st === 'off' ? 'transparent' : x.c.color}">${wide ? esc(x.c.subj) : ''}</span>`).join('')}
+      ${items.length > max ? `<span class="cal-more">+${items.length - max}</span>` : ''}</button>`;
+  }
+  h += `</div>`;
+  // 선택한 날
+  const {classes, exams} = calDay(sel), sd = toDate(sel);
+  h += `<section class="card" style="margin-top:12px"><h2>${sd.getMonth() + 1}월 ${sd.getDate()}일 (${TT_DAYS[sd.getDay()]})</h2>`;
+  if (!classes.length && !exams.length) h += `<p class="sub" style="margin:0">이날은 수업이나 시험이 없어요.</p>`;
+  h += exams.map(e => `<button class="tdrow" data-act="open" data-id="${e.id}"><i style="background:var(--omr)"></i><span class="grow"><b>${esc(examName(e))}</b><span class="sub">${esc(e.type)} 시험</span></span><span class="tdst">기록 보기 ›</span></button>`).join('');
+  h += classes.map(({c, o}) => { const where = [ttWhere(c), c.teacher ? `${c.teacher} 선생님` : ''].filter(Boolean).join(', ');
+    return `<button class="tdrow ${o.st === 'off' ? 'done' : ''}" data-act="tt-edit" data-id="${c.id}"><i style="background:${c.color}"></i><span class="grow"><b style="${o.st === 'off' ? 'text-decoration:line-through' : ''}">${esc(c.subj)}</b>
+      <span class="sub">${esc(ttTime(c))}${where ? `, ${esc(where)}` : ''}</span></span><span class="tdst">${o.st === 'off' ? '휴강' : o.n ? `${o.n} / ${o.total}회차` : ''}</span></button>`; }).join('');
+  return h + `</section>`;
+}
+function ttSessHtml(){
+  const f = state.ttf, c = {...f, count:Number(f.count) > 0 ? Math.round(Number(f.count)) : null, off:f.off || []};
+  if (!c.startDate && !c.count) return `<p class="hint" style="margin:6px 0 0">비워 두면 기간 없이 매주 반복돼요.</p>`;
+  if (!c.startDate || !c.count) return `<p class="hint" style="margin:6px 0 0">시작일과 총 횟수를 함께 넣으면 수업 날짜가 계산돼요.</p>`;
+  if (!c.days.length) return `<p class="hint" style="margin:6px 0 0">요일을 먼저 골라 주세요.</p>`;
+  const S = classSessions(c), last = S[S.length - 1], tIso = todayIso();
+  const offIn = (c.off || []).filter(x => x >= c.startDate && x <= last && c.days.includes(toDate(x).getDay()));
+  const all = [...S.map(x => ({x, off:false})), ...offIn.map(x => ({x, off:true}))].sort((a, b) => a.x.localeCompare(b.x));
+  const done = S.filter(x => x < tIso).length, nextOff = (c.off || []).filter(x => x >= tIso).sort()[0];
+  return `<p class="sub" style="margin:8px 0 6px"><b style="color:var(--ink)">마지막 수업: ${mdw(last)}</b>, 총 ${c.count}회${offIn.length ? `, 휴강 ${offIn.length}번` : ''}${f.id ? `<br>지난 수업 ${done}회, 남은 수업 ${c.count - done}회${nextOff ? `, 다음 휴강 ${mdw(nextOff)}` : ''}` : ''}</p>
+    <p class="hint" style="margin:0 0 6px">날짜를 누르면 휴강으로 표시돼요. 휴강하면 그만큼 뒤로 밀려요.</p>
+    <div class="chipsrow wrap sm">${all.map(({x, off}) => `<button class="fchip ${off ? 'offd' : ''} ${x < tIso && !off ? 'past' : ''}" data-act="tt-off" data-v="${x}" aria-pressed="${off}" aria-label="${mdw(x)} ${off ? '휴강, 누르면 취소' : '누르면 휴강'}">${mdw(x)}</button>`).join('')}</div>`;
 }
 function ttFormHtml(){
   const f = state.ttf, edit = !!f.id;
@@ -2143,6 +2257,10 @@ function ttFormHtml(){
       <div class="chipsrow wrap">${TT_DAYS.map((d, i) => `<button class="fchip ${f.days.includes(i) ? 'on' : ''}" aria-pressed="${f.days.includes(i)}" data-act="ttd" data-v="${i}" style="min-width:44px">${d}</button>`).join('')}</div>
       <div class="setlabel">시간</div>
       <div class="grid2" style="margin:0"><input id="tt-start" type="time" value="${esc(f.start)}" aria-label="시작 시각"><input id="tt-end" type="time" value="${esc(f.end)}" aria-label="끝나는 시각"></div>
+      <div class="setlabel">기간 (선택)</div>
+      <div class="grid2" style="margin:0"><div><label class="f" for="tt-sdate">시작일</label><input id="tt-sdate" type="date" value="${esc(f.startDate || '')}"></div>
+        <div><label class="f" for="tt-count">총 횟수</label><div class="roundbox"><input id="tt-count" inputmode="numeric" value="${f.count ?? ''}" autocomplete="off"><span>회</span></div></div></div>
+      <div id="ttSess">${ttSessHtml()}</div>
       <div class="setlabel">시간표 칸</div>${chipRow('ttp', 'period', TT_PER, f.period)}
       <p class="hint" style="margin:4px 0 0">시작 시각을 넣으면 칸이 자동으로 골라져요(12시 전 오전, 18시 전 오후, 그 뒤 저녁). 필요하면 직접 바꿀 수 있어요.</p>
       <div class="setlabel">색상</div>
@@ -2622,6 +2740,7 @@ document.addEventListener('input', ev => {
   if (el.id === 'n-q'){ state.nq = el.value; const L = $('#n-list'); if (L){ L.innerHTML = colListHtml(); hydrateImgs(L); } return; }
   if (el.id === 'wr-no'){ state.wr.no = el.value; return; }
   if (state.ttf && el.id && el.id.startsWith('tt-')){
+    if (el.id === 'tt-sdate' || el.id === 'tt-count'){ state.ttf[el.id === 'tt-sdate' ? 'startDate' : 'count'] = el.value; const b = $('#ttSess'); if (b) b.innerHTML = ttSessHtml(); return; }
     const k = {'tt-subj':'subj', 'tt-place':'place', 'tt-teacher':'teacher', 'tt-start':'start', 'tt-end':'end'}[el.id];
     if (k){ state.ttf[k] = el.value;
       if (k === 'start' && !state.ttf.manual){ const p2 = ttPeriodOf(el.value); if (p2 !== state.ttf.period){ state.ttf.period = p2; document.querySelectorAll('[data-act="ttp"]').forEach(b => b.classList.toggle('on', b.dataset.v === p2)); } }
@@ -2953,14 +3072,19 @@ const ACT = {
   'nf-add': () => nfAdd(),
   'tt-new': () => {
     const last = data.settings.tt.classes[data.settings.tt.classes.length - 1];
-    state.ttf = {id:null, subj:'', kind:'학원', place:'', teacher:'', days:[new Date().getDay()], start:'', end:'', period:'pm', manual:false,
+    state.ttf = {id:null, subj:'', kind:'학원', place:'', teacher:'', days:[new Date().getDay()], start:'', end:'', period:'pm', manual:false, startDate:'', count:null, off:[],
       color:TT_COLORS[(data.settings.tt.classes.length) % TT_COLORS.length] || last?.color};
     state.ov = {kind:'tt'}; renderOv();
   },
-  'tt-edit': t => { const c = data.settings.tt.classes.find(x => x.id === t.dataset.id); if (!c) return; state.ttf = {...c, days:[...c.days], manual:true}; state.ov = {kind:'tt'}; renderOv(); },
+  'tt-edit': t => { const c = data.settings.tt.classes.find(x => x.id === t.dataset.id); if (!c) return; state.ttf = {...c, days:[...c.days], off:[...(c.off || [])], manual:true}; state.ov = {kind:'tt'}; renderOv(); },
   'ttk': t => { state.ttf.kind = t.dataset.v; renderOv(); },
   'ttp': t => { state.ttf.period = t.dataset.v; state.ttf.manual = true; renderOv(); },
   'ttd': t => { const v = Number(t.dataset.v), d = state.ttf.days; state.ttf.days = d.includes(v) ? d.filter(x => x !== v) : [...d, v].sort(); renderOv(); },
+  'tt-off': t => { const f = state.ttf, v = t.dataset.v; f.off = (f.off || []).includes(v) ? f.off.filter(x => x !== v) : [...(f.off || []), v]; const b = $('#ttSess'); if (b) b.innerHTML = ttSessHtml(); },
+  'tt-view': t => { state.ttView = t.dataset.v; render(); },
+  'cal-step': t => { const now = new Date(), ym = state.calMonth || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2,'0')}`; const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + Number(t.dataset.d), 1); state.calMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}`; render(); },
+  'cal-today': () => { state.calMonth = null; state.calSel = null; render(); },
+  'cal-sel': t => { state.calSel = t.dataset.v; render(); },
   'ttc': t => { state.ttf.color = t.dataset.v; renderOv(); },
   'tt-save': () => {
     const f = state.ttf;
@@ -2968,7 +3092,11 @@ const ACT = {
     if (!f.days.length){ toast('요일을 하나 이상 골라 주세요.'); return; }
     if (!f.start || !f.end){ toast('시작·끝나는 시각을 입력해 주세요.'); return; }
     if (f.end <= f.start){ toast('끝나는 시각이 시작보다 늦어야 해요.'); return; }
-    const c = {id:f.id || newId(), subj:f.subj.trim(), kind:f.kind, place:f.place.trim(), teacher:f.teacher.trim(), days:f.days, start:f.start, end:f.end, period:f.period, color:f.color};
+    const cnt = String(f.count ?? '').trim() === '' ? null : Number(f.count);
+    if (cnt != null && (!Number.isInteger(cnt) || cnt < 1)){ toast('총 횟수는 1 이상의 숫자로 넣어 주세요.'); $('#tt-count')?.focus(); return; }
+    if (!!f.startDate !== (cnt != null)){ toast('시작일과 총 횟수는 함께 넣거나 함께 비워 주세요.'); return; }
+    const c = {id:f.id || newId(), subj:f.subj.trim(), kind:f.kind, place:f.place.trim(), teacher:f.teacher.trim(), days:f.days, start:f.start, end:f.end, period:f.period, color:f.color,
+      startDate:f.startDate || '', count:cnt, off:cnt ? (f.off || []).filter(x => x >= f.startDate && f.days.includes(toDate(x).getDay())).sort() : []};
     const L = data.settings.tt.classes, i = L.findIndex(x => x.id === c.id);
     if (i >= 0) L[i] = c; else L.push(c);
     touch(); closeOv(); toast(i >= 0 ? '수업을 고쳤어요.' : '시간표에 추가했어요.');
