@@ -2304,7 +2304,6 @@ function drawTT(W, H, wall, dark){
   // 제목
   g.fillStyle = C.ink; g.font = `800 ${u * 5}px ${F}`; g.textBaseline = 'alphabetic';
   g.fillText('시간표', side, top + u * 5);
-  g.font = `600 ${u * 2.6}px ${F}`; g.fillStyle = C.sub; g.textAlign = 'right'; g.fillText(weekLabel(WK), W - side, top + u * 5); g.textAlign = 'left';
   top += u * 8;
   const x0 = side, w0 = W - side * 2;
   rr(x0, top, w0, bot - top, u * 2.5, C.card);
@@ -2312,7 +2311,7 @@ function drawTT(W, H, wall, dark){
   const headH = u * 5.5, bandH = u * 3.4;
   let y = top + pad;
   g.textAlign = 'center'; g.font = `700 ${u * 2.6}px ${F}`;
-  TT_DAYS.forEach((d, i) => { g.fillStyle = i === 0 ? '#c92a5b' : C.sub; g.fillText(`${d} ${toDate(WK[i]).getDate()}`, x0 + pad + labW + gap + i * (colW + gap) + colW / 2, y + headH * 0.68); });
+  TT_DAYS.forEach((d, i) => { g.fillStyle = i === 0 ? '#c92a5b' : C.sub; g.fillText(d, x0 + pad + labW + gap + i * (colW + gap) + colW / 2, y + headH * 0.68); });
   y += headH;
   const rowsArea = bot - pad - y - bandH * 2 - gap * 4;
   const counts = TT_PER.map(([p]) => Math.max(1, ...TT_DAYS.map((_, i) => ttCellWeek(i, p, WK).length)));
@@ -2333,13 +2332,13 @@ function drawTT(W, H, wall, dark){
       rr(cx, y, colW, rh, u * 1.2, C.cell);
       const list = ttCellWeek(i, per, WK); if (!list.length) return;
       const ip = u * 0.6, kh = (rh - ip * (list.length + 1)) / list.length;
-      list.forEach(({c, o}, k) => {
-        g.save(); if (o.st === 'off') g.globalAlpha = 0.45;
+      list.forEach(({c}, k) => {
+        g.save();
         const ky = y + ip + k * (kh + ip), kx = cx + ip, kw = colW - ip * 2;
         rr(kx, ky, kw, kh, u * 1, c.color);
         g.save(); g.beginPath(); g.rect(kx, ky, kw, kh); g.clip();
         g.fillStyle = '#1c2130'; g.textAlign = 'left';
-        const lines = [[c.subj, '800', 2.3], [o.st === 'off' ? '휴강' : (o.n ? `${o.n}/${o.total}회` : ''), '700', 1.6], [ttTime(c), '500', 1.75], [ttWhere(c), '500', 1.75], [c.teacher ? c.teacher + ' 선생님' : '', '500', 1.75]].filter(l => l[0]);
+        const lines = [[c.subj, '800', 2.3], [ttTime(c), '500', 1.75], [ttWhere(c), '500', 1.75], [c.teacher ? c.teacher + ' 선생님' : '', '500', 1.75]].filter(l => l[0]);
         let ly = ky + u * 0.6;
         for (const [txt, wgt, sz] of lines){
           const fs = Math.min(u * sz, kw / 4.2);
