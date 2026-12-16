@@ -437,6 +437,30 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;border
 .nnav{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:20px;line-height:1;padding:0;flex:none;cursor:pointer}
 .nnav:disabled{opacity:.35}
 
+/* 인강 수강 계획 */
+.plprog{height:8px;border-radius:4px;background:var(--field);overflow:hidden;margin:10px 0 4px}
+.plprog i{display:block;height:100%;background:var(--ink)}
+.plday.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.plhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.plhead b{font-size:16px}
+.plhead .tot{margin-left:auto;font-weight:700;font-size:14px}
+.plit{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.pck{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);background:var(--card);flex:none;display:grid;place-items:center;font-weight:800;color:transparent;padding:0;cursor:pointer;font-size:15px}
+.plit.done .pck{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.plit.done .pt{color:var(--sub);text-decoration:line-through}
+.pt{font-size:14px;line-height:1.45}
+.pt .sub{font-size:12px}
+.pmin{font-size:13px;font-weight:700;white-space:nowrap;color:var(--sub)}
+.pltag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--omr-weak);color:var(--omr);margin-left:4px;vertical-align:1px}
+.pltag.ink{background:var(--field);color:var(--ink)}
+.pled{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pled .btn{width:auto;font-size:13px;padding:7px 10px}
+.plbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.plbtns .btn{width:auto;font-size:14px;padding:9px 12px}
+.tt-c.plrow{min-height:54px}
+.tt-k.pl b{font-size:10.5px}
+@media (min-width:700px) and (min-height:560px){ .tt-c.plrow{min-height:70px} .tt-k.pl b{font-size:12px} }
+
 /* 회차별 성적표 */
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
@@ -624,6 +648,7 @@ function defaultData(){
       series:[],
       collections:[],
       tt:null,
+      plans:[],
       layout:{phone:null, tablet:null},
     },
     exams: TEMPLATE.map(([m,name,type]) => ({id:newId(), name, type, month:m, date:'', scores:{}, wrongs:[], memo:{}})),
@@ -647,6 +672,7 @@ function normalize(d){
   s.names = {...base.settings.names, ...(s.names || {})};
   s.layout = {phone: normLayout(s.layout?.phone), tablet: normLayout(s.layout?.tablet)};
   s.tt = normTT(s.tt);
+  s.plans = normPlans(s.plans);
   s.collections = Array.isArray(s.collections) ? s.collections.filter(c => c && c.id).map(c => ({id:c.id, name:c.name || '이름 없는 모음집', createdAt:c.createdAt || Date.now(), auto:c.auto || ''})) : [];
   if (!s.defColsDone){
     // 통합사회·통합과학 모음집을 처음 한 번 만들어 두고, 그 과목 오답은 자동으로 담기게 함
@@ -1050,6 +1076,184 @@ function drawTrend(it){
   charts.push(new Chart(c, config));
 }
 
+// ═════════════════════════ 인강 수강 계획 (mocklog-study-plan/1) ═════════════════════════
+const PLAN_FMT = 'mocklog-study-plan/1';
+const PLAN_COLORS = ['#ffe2c4','#d9d4ff','#c6eee5','#fff0a6','#ffd1e6'];
+const isInt = v => Number.isInteger(v);
+function validatePlan(p){
+  const E = [];
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return ['파일의 맨 바깥이 객체({ })가 아니에요.'];
+  if (p.format !== PLAN_FMT) E.push(`format이 "${PLAN_FMT}"가 아니에요.`);
+  for (const k of ['planId','title','subject','createdAt']) if (typeof p[k] !== 'string' || !p[k].trim()) E.push(`${k}(문자열)가 없거나 비어 있어요.`);
+  if (typeof p.createdAt === 'string' && p.createdAt && !/^\d{4}-\d{2}-\d{2}$/.test(p.createdAt)) E.push('createdAt은 YYYY-MM-DD 형식이어야 해요.');
+  if (typeof p.playbackRate !== 'number' || !(p.playbackRate > 0)) E.push('playbackRate는 0보다 큰 숫자여야 해요.');
+  for (const k of ['dayCount','totalLectures','totalDurationMin']) if (!isInt(p[k]) || p[k] < 0) E.push(`${k}는 0 이상의 정수여야 해요.`);
+  if (p.excluded !== undefined && !(Array.isArray(p.excluded) && p.excluded.every(isInt))) E.push('excluded는 정수 목록이어야 해요.');
+  if (!Array.isArray(p.days)){ E.push('days 목록이 없어요.'); return E; }
+  if (isInt(p.dayCount) && p.days.length !== p.dayCount) E.push(`dayCount(${p.dayCount})와 days 개수(${p.days.length})가 달라요.`);
+  const seenDay = new Set(), seenNo = new Set(); let nItems = 0, sum = 0;
+  p.days.forEach((d, i) => {
+    if (!d || typeof d !== 'object'){ E.push(`days의 ${i + 1}번째 항목이 객체가 아니에요.`); return; }
+    const nm = isInt(d.day) ? `${d.day}일차` : `days의 ${i + 1}번째 항목`;
+    if (!isInt(d.day)) E.push(`${nm}의 day가 정수가 아니에요.`); else { if (seenDay.has(d.day)) E.push(`${d.day}일차가 중복돼요.`); seenDay.add(d.day); }
+    if (d.type !== 'study' && d.type !== 'buffer') E.push(`${nm}의 type은 study 또는 buffer여야 해요.`);
+    if (!Array.isArray(d.items)){ E.push(`${nm}에 items 목록이 없어요.`); return; }
+    if (d.type === 'buffer' && d.items.length) E.push(`${nm}은 buffer인데 강의가 들어 있어요.`);
+    for (const it of d.items){
+      nItems++;
+      if (!it || typeof it !== 'object'){ E.push(`${nm}에 잘못된 강의 항목이 있어요.`); continue; }
+      const iname = isInt(it.no) ? `${it.no}강` : `${nm}의 강의`;
+      if (!isInt(it.no)) E.push(`${iname}의 no가 정수가 아니에요.`); else { if (seenNo.has(it.no)) E.push(`${it.no}강이 두 번 이상 들어 있어요.`); seenNo.add(it.no); }
+      if (typeof it.lecture !== 'string') E.push(`${iname}의 lecture가 없어요.`);
+      if (typeof it.title !== 'string') E.push(`${iname}의 title이 없어요.`);
+      if (!isInt(it.durationMin) || it.durationMin <= 0) E.push(`${iname}의 durationMin은 양의 정수여야 해요.`); else sum += it.durationMin;
+    }
+  });
+  if (isInt(p.dayCount)) for (let k = 1; k <= p.dayCount; k++) if (!seenDay.has(k)) E.push(`${k}일차가 빠졌어요.`);
+  if (isInt(p.totalLectures) && p.totalLectures !== nItems) E.push(`totalLectures(${p.totalLectures})가 실제 강의 수(${nItems}개)와 달라요.`);
+  if (isInt(p.totalDurationMin) && p.totalDurationMin !== sum) E.push(`totalDurationMin(${p.totalDurationMin})이 실제 합(${sum}분)과 달라요.`);
+  return [...new Set(E)];
+}
+const cloneDays = days => days.map(d => ({type:d.type, items:d.items.map(it => ({no:it.no, lecture:it.lecture, title:it.title, durationMin:it.durationMin}))}));
+function planContent(p){
+  return {title:p.title, subject:p.subject, playbackRate:p.playbackRate, createdAt:p.createdAt, excluded:[...(p.excluded || [])].sort((a, b) => a - b),
+    days:cloneDays([...p.days].sort((a, b) => (a.day ?? 0) - (b.day ?? 0)))};
+}
+function normPlans(arr){
+  if (!Array.isArray(arr)) return [];
+  return arr.filter(p => p && typeof p.planId === 'string' && Array.isArray(p.days)).map(p => ({
+    planId:p.planId, title:p.title || p.planId, subject:p.subject || '인강', playbackRate:p.playbackRate > 0 ? p.playbackRate : 1, createdAt:p.createdAt || '',
+    excluded:Array.isArray(p.excluded) ? p.excluded.filter(isInt) : [],
+    days:p.days.map(d => ({type:d.type === 'buffer' ? 'buffer' : 'study', items:Array.isArray(d.items) ? d.items.filter(it => it && isInt(it.no)).map(it => ({no:it.no, lecture:String(it.lecture ?? ''), title:String(it.title ?? ''), durationMin:Math.max(1, Math.round(Number(it.durationMin) || 1))})) : []})),
+    startDate:/^\d{4}-\d{2}-\d{2}$/.test(p.startDate || '') ? p.startDate : todayIso(),
+    done:p.done && typeof p.done === 'object' ? p.done : {},
+    original:p.original && Array.isArray(p.original.days) ? p.original : null,
+  }));
+}
+const plans = () => data.settings.plans;
+const planOf = id => plans().find(p => p.planId === id);
+const planColor = pl => PLAN_COLORS[Math.max(0, plans().indexOf(pl)) % PLAN_COLORS.length];
+const planDate = (pl, i) => { const d = toDate(pl.startDate); d.setDate(d.getDate() + i); return isoOf(d); };
+const planIdx = (pl, iso) => Math.round((toDate(iso) - toDate(pl.startDate)) / 86400000);
+const vmin = (pl, m) => Math.round(m / pl.playbackRate);
+const sumMin = items => items.reduce((a, it) => a + it.durationMin, 0);
+const dayMin = (pl, d) => vmin(pl, sumMin(d.items));
+const isDone = (pl, no) => !!pl.done?.[no];
+const planAll = pl => pl.days.flatMap((d, i) => d.items.map(it => ({it, i})));
+const overdueBefore = (pl, idx) => planAll(pl).filter(x => x.i < idx && !isDone(pl, x.it.no));
+const nosLabel = items => { if (!items.length) return ''; const n = items.map(x => x.no); return n.length === 1 ? `${n[0]}강` : `${Math.min(...n)}~${Math.max(...n)}강`; };
+const fmtM = m => m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}` : `${m}분`;
+const planChanged = pl => pl.original && JSON.stringify(planContent(pl)) !== JSON.stringify(planContent(pl.original));
+
+function planItemRow(pl, it, opts={}){
+  const done = isDone(pl, it.no);
+  return `<div class="plit ${done ? 'done' : ''}"><button class="pck" data-act="plan-done" data-id="${esc(pl.planId)}" data-no="${it.no}" aria-pressed="${done}" aria-label="${it.no}강 ${done ? '완료 취소' : '완료'}">✓</button>
+    <div class="grow pt"><b>${it.no}강</b> <span class="sub">${esc(it.lecture)}</span>${opts.late ? '<span class="pltag">밀림</span>' : ''}${opts.from != null ? `<span class="pltag ink">${opts.from + 1}일차</span>` : ''}<div>${esc(it.title)}</div></div>
+    <span class="pmin">${fmtM(vmin(pl, it.durationMin))}</span>
+    ${opts.edit ? `<button class="x" data-act="pif-open" data-id="${esc(pl.planId)}" data-no="${it.no}" aria-label="${it.no}강 수정">✎</button>` : ''}</div>`;
+}
+function renderPlanView(){
+  const P = plans(), tIso = todayIso();
+  let h = `<input id="planFile" type="file" accept=".json,application/json" hidden>`;
+  if (!P.length) return h + `<section class="card"><h2>인강 수강 계획</h2><p class="sub" style="margin:0 0 12px">수강 계획 파일(JSON)을 올리면 시작일에 맞춰 날짜별로 시간표와 캘린더에 들어가요.</p><button class="btn" data-act="plan-upload">계획 파일 올리기</button></section>`;
+  if (!planOf(state.planSel)) state.planSel = P[0].planId;
+  const pl = planOf(state.planSel), edit = !!state.planEdit;
+  h += `<div class="row" style="gap:6px;flex-wrap:wrap;margin:2px 0 8px">${P.length > 1 ? P.map(x => `<button class="fchip ${x === pl ? 'on' : ''}" data-act="plan-sel" data-id="${esc(x.planId)}">${esc(x.subject)}</button>`).join('') : ''}
+    <button class="btn sm ghost" data-act="plan-upload" style="margin-left:auto">계획 파일 올리기</button></div>`;
+  const all = planAll(pl), nDone = all.filter(x => isDone(pl, x.it.no)).length, left = vmin(pl, sumMin(all.filter(x => !isDone(pl, x.it.no)).map(x => x.it)));
+  const last = planDate(pl, pl.days.length - 1), late = overdueBefore(pl, Math.min(planIdx(pl, tIso), pl.days.length));
+  h += `<section class="card"><div class="row between" style="align-items:flex-start"><div class="grow"><h2 style="margin:0">${esc(pl.title)}</h2>
+      <div class="sub">${esc(pl.subject)}, ${pl.playbackRate}배속${pl.excluded.length ? `, 제외 ${pl.excluded.join(', ')}강` : ''}</div></div>
+      <button class="btn sm ${edit ? '' : 'ghost'}" data-act="plan-edit" style="width:auto">${edit ? '수정 끝내기' : '수정'}</button></div>
+    <div class="plprog"><i style="width:${all.length ? nDone / all.length * 100 : 0}%"></i></div>
+    <div class="sub">완료 <b style="color:var(--ink)">${nDone} / ${all.length}강</b>, 남은 시간 ${fmtM(left)}${late.length ? `, <span style="color:var(--omr);font-weight:700">밀린 강의 ${late.length}개</span>` : ''}</div>
+    <div class="sub">${mdw(pl.startDate)} 시작, ${mdw(last)} 끝 (${pl.days.length}일)</div>
+    <div class="plbtns"><button class="btn ghost" data-act="plan-start">시작일 바꾸기</button><button class="btn ghost" data-act="plan-export">JSON 내보내기</button>
+      ${planChanged(pl) ? `<button class="btn ghost" data-act="plan-revert">원본으로 되돌리기</button>` : ''}<button class="btn danger" data-act="plan-del">계획 삭제</button></div>
+    ${edit ? `<div class="plbtns"><button class="btn ghost" data-act="plan-title">이름 바꾸기</button><button class="btn ghost" data-act="plan-rate">배속 바꾸기</button><button class="btn" data-act="pif-new">강의 추가</button></div>
+      <p class="hint" style="margin:8px 0 0">강의 옆 ✎로 제목·시간을 고치거나 다른 날로 옮길 수 있어요. 수정한 계획은 "원본으로 되돌리기"로 처음 올린 상태로 돌아갈 수 있어요.</p>` : ''}</section>`;
+  pl.days.forEach((d, i) => {
+    const iso = planDate(pl, i), isToday = iso === tIso, past = iso < tIso;
+    h += `<section class="card plday ${isToday ? 'today' : ''}" id="pd-${i}"><div class="plhead"><b>${i + 1}일차</b><span class="sub">${mdw(iso)}${isToday ? ', 오늘' : ''}</span>
+      ${d.type === 'buffer' ? '<span class="pltag ink">채우는 날</span>' : ''}${d.items.length ? `<span class="tot">${fmtM(dayMin(pl, d))}</span>` : ''}</div>`;
+    if (d.type === 'buffer'){
+      const od = overdueBefore(pl, i);
+      h += od.length ? `<p class="sub" style="margin:0 0 4px">이날까지 끝내지 못한 강의예요.</p>${od.map(x => planItemRow(pl, x.it, {from:x.i})).join('')}`
+        : `<p class="sub" style="margin:0">밀린 강의를 채우는 날이에요. ${past || isToday ? '이날까지 밀린 강의가 없어요.' : ''}</p>`;
+    } else if (!d.items.length) h += `<p class="sub" style="margin:0">쉬는 날</p>`;
+    else h += d.items.map(it => planItemRow(pl, it, {late:past && !isDone(pl, it.no), edit})).join('');
+    if (edit) h += `<div class="pled">${d.items.length ? `<button class="btn ghost" data-act="pd-push" data-i="${i}">하루 미루기</button>` : ''}
+      ${!d.items.length ? `<button class="btn ghost" data-act="pd-type" data-i="${i}">${d.type === 'buffer' ? '쉬는 날로' : '채우는 날로'}</button>` : ''}
+      <button class="btn ghost" data-act="pd-add" data-i="${i}">아래에 날 추가</button>
+      ${!d.items.length && pl.days.length > 1 ? `<button class="btn danger" data-act="pd-del" data-i="${i}">이 날 지우기 (뒤 일정 당기기)</button>` : ''}</div>`;
+    h += `</section>`;
+  });
+  return h;
+}
+function planStartHtml(){
+  const o = state.ov, pl = o.pending || planOf(o.id);
+  return `<div class="sh-in"><div class="sh-top"><div><div class="fs-t1">${o.pending ? '시작일 정하기' : '시작일 바꾸기'}</div><div class="fs-t2">${esc(pl.title)}</div></div><button class="fs-close" data-act="ov-close">닫기</button></div>
+    <section class="card"><p class="sub" style="margin:0 0 8px">${pl.days.length}일 계획이에요. 1일차가 이 날짜가 되고, 이후 일차는 하루씩 이어져요.</p>
+      <input id="plan-sdate" type="date" value="${esc(o.pending ? todayIso() : pl.startDate)}" aria-label="시작일">
+      <button class="btn" data-act="plan-start-save" style="margin-top:12px">${o.pending ? '계획 추가' : '저장'}</button></section></div>`;
+}
+function planItemHtml(){
+  const o = state.ov, pl = planOf(o.id), it = o.isNew ? {no:Math.max(0, ...planAll(pl).map(x => x.it.no), ...pl.excluded) + 1, lecture:'', title:'', durationMin:''} : planAll(pl).find(x => x.it.no === o.no)?.it;
+  const cur = o.isNew ? Math.max(0, Math.min(planIdx(pl, todayIso()), pl.days.length - 1)) : planAll(pl).find(x => x.it.no === o.no)?.i ?? 0;
+  if (!it) return '';
+  return `<div class="sh-in"><div class="sh-top"><div><div class="fs-t1">${o.isNew ? '강의 추가' : `${it.no}강 수정`}</div><div class="fs-t2">${esc(pl.title)}</div></div><button class="fs-close" data-act="ov-close">닫기</button></div>
+    <section class="card">
+      ${o.isNew ? `<div class="setlabel">강의 번호</div><input id="pif-no" inputmode="numeric" value="${it.no}" aria-label="강의 번호">` : ''}
+      <div class="setlabel">단원</div><input id="pif-lecture" value="${esc(it.lecture)}" placeholder="예: Lecture 04" aria-label="단원">
+      <div class="setlabel">강의 제목</div><input id="pif-title" value="${esc(it.title)}" aria-label="강의 제목">
+      <div class="setlabel">원래 강의 시간 (분, 1배속)</div><input id="pif-dur" inputmode="numeric" value="${it.durationMin}" aria-label="원래 강의 시간">
+      <div class="setlabel">들을 날</div><select id="pif-day" aria-label="들을 날">${pl.days.map((d, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${i + 1}일차, ${mdw(planDate(pl, i))}${d.type === 'buffer' ? ' (채우는 날)' : ''}</option>`).join('')}</select>
+      <button class="btn" data-act="pif-save" style="margin-top:14px">${o.isNew ? '추가' : '저장'}</button>
+      ${o.isNew ? '' : `<button class="btn danger" data-act="pif-del" style="margin-top:8px">이 강의 빼기 (제외 목록으로)</button>`}</section></div>`;
+}
+function planToFile(pl){
+  const days = pl.days.map((d, i) => ({day:i + 1, type:d.type, items:d.type === 'buffer' ? [] : d.items.map(it => ({no:it.no, lecture:it.lecture, title:it.title, durationMin:it.durationMin}))}));
+  const items = days.flatMap(d => d.items);
+  return {format:PLAN_FMT, planId:pl.planId, title:pl.title, subject:pl.subject, playbackRate:pl.playbackRate, createdAt:todayIso(),
+    dayCount:days.length, totalLectures:items.length, totalDurationMin:sumMin(items), excluded:pl.excluded, days};
+}
+async function readPlanFile(file){
+  let obj;
+  try { obj = JSON.parse(await file.text()); } catch { alert('JSON 파일을 읽을 수 없어요. 파일 내용을 확인해 주세요.'); return; }
+  const errs = validatePlan(obj);
+  if (errs.length){ alert(`이 파일은 올릴 수 없어요.\n\n${errs.slice(0, 8).map(e => '• ' + e).join('\n')}${errs.length > 8 ? `\n외 ${errs.length - 8}개` : ''}`); return; }
+  const content = planContent(obj), ex = planOf(obj.planId);
+  if (ex){
+    if (!confirm(`"${ex.title}" 계획이 이미 있어요. 새 파일로 교체할까요?\n\n앱에서 수정한 내용은 새 파일 내용으로 바뀌고, 시작일과 완료 표시는 유지돼요.`)) return;
+    const nos = new Set(content.days.flatMap(d => d.items.map(it => it.no)));
+    Object.assign(ex, content, {original:planContent(obj)});
+    ex.done = Object.fromEntries(Object.entries(ex.done).filter(([no]) => nos.has(Number(no))));
+    state.planSel = ex.planId; touch(); render(); toast('계획을 새 파일로 교체했어요.');
+    return;
+  }
+  state.ov = {kind:'planStart', pending:{planId:obj.planId, ...content, original:planContent(obj), done:{}}}; renderOv();
+}
+function refreshPlanUI(){
+  if (state.tab === 'home'){ const b = $('#todayCard'); if (b) b.outerHTML = todayCard(); }
+  else render();
+}
+function planBlockToday(){
+  const tIso = todayIso(); let h = '';
+  for (const pl of plans()){
+    const i = planIdx(pl, tIso); if (i < 0) continue;
+    const inRange = i < pl.days.length, late = overdueBefore(pl, Math.min(i, pl.days.length));
+    if (!inRange && !late.length) continue;
+    const d = inRange ? pl.days[i] : null;
+    h += `<div style="margin-top:12px"><div class="plhead"><b>${esc(pl.subject)} 인강</b><span class="sub">${inRange ? `${i + 1}일차` : '계획 기간 끝남'}</span>${d?.items.length ? `<span class="tot">${fmtM(dayMin(pl, d))}</span>` : ''}</div>`;
+    if (d && d.type === 'buffer') h += `<p class="sub" style="margin:0">오늘은 밀린 강의를 채우는 날이에요.</p>`;
+    else if (d && !d.items.length) h += `<p class="sub" style="margin:0">오늘은 쉬는 날이에요.</p>`;
+    if (d) h += d.items.map(it => planItemRow(pl, it)).join('');
+    if (late.length) h += `<p class="sub" style="margin:8px 0 0;color:var(--omr);font-weight:700">밀린 강의 ${late.length}개</p>${late.slice(0, 6).map(x => planItemRow(pl, x.it, {from:x.i})).join('')}${late.length > 6 ? `<p class="sub" style="margin:4px 0 0">외 ${late.length - 6}개는 시간표 → 수강 계획에서 볼 수 있어요.</p>` : ''}`;
+    h += `</div>`;
+  }
+  return h;
+}
+
 // ── 오늘의 수업 ──
 const hhmm = d => `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
@@ -1071,7 +1275,7 @@ function todayCard(){
         <i style="background:${c.color}"></i><span class="grow"><b>${esc(c.subj)}</b><span class="sub">${c.start}–${c.end}${where ? `, ${esc(where)}` : ''}</span></span>
         <span class="tdst">${st}</span></button>`; }).join('');
   }
-  return `<section class="card" id="todayCard">${head}${body}</section>`;
+  return `<section class="card" id="todayCard">${head}${body}${planBlockToday()}</section>`;
 }
 setInterval(() => {
   if (!data || state.tab !== 'home' || state.editHome) return;
@@ -2184,7 +2388,8 @@ function ttCell(d, per){
 }
 function renderTT(){
   const view = state.ttView || 'week';
-  let h = `<div class="seg" role="tablist" style="margin-top:4px"><button role="tab" class="${view === 'week' ? 'on' : ''}" aria-selected="${view === 'week'}" data-act="tt-view" data-v="week">주간</button><button role="tab" class="${view === 'month' ? 'on' : ''}" aria-selected="${view === 'month'}" data-act="tt-view" data-v="month">월간</button></div>`;
+  let h = `<div class="seg" role="tablist" style="margin-top:4px"><button role="tab" class="${view === 'week' ? 'on' : ''}" aria-selected="${view === 'week'}" data-act="tt-view" data-v="week">주간</button><button role="tab" class="${view === 'month' ? 'on' : ''}" aria-selected="${view === 'month'}" data-act="tt-view" data-v="month">월간</button><button role="tab" class="${view === 'plan' ? 'on' : ''}" aria-selected="${view === 'plan'}" data-act="tt-view" data-v="plan">수강 계획</button></div>`;
+  if (view === 'plan') return h + renderPlanView();
   h += `<div class="ttbar"><button class="btn" data-act="tt-new">수업 추가</button>${view === 'week' ? `<button class="btn ghost" data-act="tt-img">이미지로 저장</button>` : ''}</div>`;
   return h + (view === 'month' ? renderCal() : renderWeek());
 }
@@ -2203,6 +2408,16 @@ function renderWeek(){
       return `<button class="tt-k ${dim ? 'dim' : ''}" style="background:${c.color}" data-act="tt-edit" data-id="${c.id}" aria-label="${esc(c.subj)} ${esc(ttTime(c))} ${esc(ttWhere(c))} ${esc(c.teacher)} ${tag}">
         <b>${esc(c.subj)}</b><span class="t1">${esc(c.start)}</span><span class="t2">${esc(ttTime(c))}</span>${ttWhere(c) ? `<span class="w">${esc(ttWhere(c))}</span>` : ''}${c.teacher ? `<span class="w">${esc(c.teacher)} 선생님</span>` : ''}${tag ? `<span class="tag2">${tag}</span>` : ''}</button>`; }).join('')}</div>`).join('');
   });
+  if (plans().length){
+    h += `<div class="tt-band">인강</div><div class="tt-l">인강</div>` + TT_DAYS.map((d, i) => `<div class="tt-c plrow ${W[i] === tIso ? 'today' : ''}" role="cell" aria-label="${d}요일 인강">${plans().map(pl => {
+      const k = planIdx(pl, W[i]); if (k < 0 || k >= pl.days.length) return '';
+      const dd = pl.days[k];
+      if (dd.type === 'buffer') return `<button class="tt-k pl" style="background:${planColor(pl)}" data-act="plan-goto" data-id="${esc(pl.planId)}" data-i="${k}"><b>${esc(pl.subject)}</b><span>채우는 날</span></button>`;
+      if (!dd.items.length) return '';
+      const allDone = dd.items.every(it => isDone(pl, it.no));
+      return `<button class="tt-k pl ${allDone ? 'dim' : ''}" style="background:${planColor(pl)}" data-act="plan-goto" data-id="${esc(pl.planId)}" data-i="${k}" aria-label="${esc(pl.subject)} ${nosLabel(dd.items)} ${fmtM(dayMin(pl, dd))}${allDone ? ', 완료' : ''}">
+        <b>${esc(pl.subject)}</b><span>${nosLabel(dd.items)}</span><span class="w">${fmtM(dayMin(pl, dd))}${allDone ? ', 완료' : ''}</span></button>`; }).join('')}</div>`).join('');
+  }
   h += `</div>`;
   if (!t.classes.length) h += `<p class="sub" style="text-align:center;margin:14px 0">"수업 추가"로 학원이나 인강 수업을 등록해 보세요.</p>`;
   else if (!shown) h += `<p class="sub" style="text-align:center;margin:14px 0">이 주에 진행되는 수업이 없어요.</p>`;
@@ -2212,7 +2427,8 @@ function renderWeek(){
 function calDay(iso){
   const classes = data.settings.tt.classes.map(c => ({c, o:classOn(c, iso)})).filter(x => x.o.st === 'on' || x.o.st === 'off').sort((a, b) => (a.c.start || '').localeCompare(b.c.start || ''));
   const exams = data.exams.filter(e => !e.loose && e.date === iso);
-  return {classes, exams};
+  const pls = plans().map(pl => ({pl, k:planIdx(pl, iso)})).filter(x => x.k >= 0 && x.k < x.pl.days.length && (x.pl.days[x.k].items.length || x.pl.days[x.k].type === 'buffer'));
+  return {classes, exams, pls};
 }
 function renderCal(){
   const now = new Date(), ym = state.calMonth || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2,'0')}`;
@@ -2223,23 +2439,27 @@ function renderCal(){
   for (let k = 0; k < 42; k++){
     const d = new Date(start); d.setDate(start.getDate() + k);
     if (k >= 35 && d.getMonth() !== M - 1) break;
-    const iso = isoOf(d), {classes, exams} = calDay(iso), other = d.getMonth() !== M - 1;
-    const max = wide ? 4 : 3, items = [...exams.map(e => ({e})), ...classes];
+    const iso = isoOf(d), {classes, exams, pls} = calDay(iso), other = d.getMonth() !== M - 1;
+    const max = wide ? 4 : 3, items = [...exams.map(e => ({e})), ...classes, ...pls.map(p => ({p}))];
     h += `<button class="cal-d ${other ? 'other' : ''} ${iso === tIso ? 'today' : ''} ${iso === sel ? 'sel' : ''}" data-act="cal-sel" data-v="${iso}" aria-label="${d.getMonth() + 1}월 ${d.getDate()}일, 수업 ${classes.filter(x => x.o.st === 'on').length}개${exams.length ? `, 시험 ${exams.length}개` : ''}">
       <span class="cal-n ${d.getDay() === 0 ? 'sun' : ''}">${d.getDate()}</span>
-      ${items.slice(0, max).map(x => x.e ? `<span class="cal-ex">${wide ? esc(short(examName(x.e))) : ''}</span>`
+      ${items.slice(0, max).map(x => x.p ? `<span class="cal-bar" style="background:${planColor(x.p.pl)}">${wide ? esc(`${x.p.pl.subject} ${x.p.pl.days[x.p.k].type === 'buffer' ? '채우는 날' : nosLabel(x.p.pl.days[x.p.k].items)}`) : ''}</span>`
+          : x.e ? `<span class="cal-ex">${wide ? esc(short(examName(x.e))) : ''}</span>`
           : `<span class="cal-bar ${x.o.st === 'off' ? 'off' : ''}" style="background:${x.o.st === 'off' ? 'transparent' : x.c.color}">${wide ? esc(x.c.subj) : ''}</span>`).join('')}
       ${items.length > max ? `<span class="cal-more">+${items.length - max}</span>` : ''}</button>`;
   }
   h += `</div>`;
   // 선택한 날
-  const {classes, exams} = calDay(sel), sd = toDate(sel);
+  const {classes, exams, pls} = calDay(sel), sd = toDate(sel);
   h += `<section class="card" style="margin-top:12px"><h2>${sd.getMonth() + 1}월 ${sd.getDate()}일 (${TT_DAYS[sd.getDay()]})</h2>`;
-  if (!classes.length && !exams.length) h += `<p class="sub" style="margin:0">이날은 수업이나 시험이 없어요.</p>`;
+  if (!classes.length && !exams.length && !pls.length) h += `<p class="sub" style="margin:0">이날은 수업이나 시험이 없어요.</p>`;
   h += exams.map(e => `<button class="tdrow" data-act="open" data-id="${e.id}"><i style="background:var(--omr)"></i><span class="grow"><b>${esc(examName(e))}</b><span class="sub">${esc(e.type)} 시험</span></span><span class="tdst">기록 보기 ›</span></button>`).join('');
   h += classes.map(({c, o}) => { const where = [ttWhere(c), c.teacher ? `${c.teacher} 선생님` : ''].filter(Boolean).join(', ');
     return `<button class="tdrow ${o.st === 'off' ? 'done' : ''}" data-act="tt-edit" data-id="${c.id}"><i style="background:${c.color}"></i><span class="grow"><b style="${o.st === 'off' ? 'text-decoration:line-through' : ''}">${esc(c.subj)}</b>
       <span class="sub">${esc(ttTime(c))}${where ? `, ${esc(where)}` : ''}</span></span><span class="tdst">${o.st === 'off' ? '휴강' : o.n ? `${o.n} / ${o.total}회차` : ''}</span></button>`; }).join('');
+  h += pls.map(({pl, k}) => { const dd = pl.days[k];
+    return `<div style="margin-top:10px"><div class="plhead"><b>${esc(pl.subject)} 인강</b><span class="sub">${k + 1}일차</span>${dd.items.length ? `<span class="tot">${fmtM(dayMin(pl, dd))}</span>` : ''}</div>
+      ${dd.type === 'buffer' ? `<p class="sub" style="margin:0">밀린 강의 채우는 날</p>${overdueBefore(pl, k).map(x => planItemRow(pl, x.it, {from:x.i})).join('')}` : dd.items.map(it => planItemRow(pl, it, {late:sel < todayIso() && !isDone(pl, it.no)})).join('')}</div>`; }).join('');
   return h + `</section>`;
 }
 function ttSessHtml(){
@@ -2678,6 +2898,8 @@ function renderOv(){
   const k = state.ov.kind;
   const keep = el.scrollTop;
   if (k === 'reset'){ el.innerHTML = resetHtml(); return; }
+  if (k === 'planStart'){ el.innerHTML = planStartHtml(); return; }
+  if (k === 'planItem'){ el.innerHTML = planItemHtml(); return; }
   el.innerHTML = k === 'quizSetup' ? quizSetupHtml(state.ov.o) : k === 'quiz' ? quizHtml() : k === 'nf' ? nfHtml() : k === 'tt' ? ttFormHtml() : k === 'tti' ? ttImgHtml() : pdfSetupHtml(state.ov.o);
   if (k === 'tti') ttPreview();
   if (k !== 'quiz') el.scrollTop = keep;
@@ -2838,6 +3060,7 @@ document.addEventListener('change', ev => {
   else if (el.id === 'importFile' && el.files[0]) importJson(el.files[0]);
   else if (el.id === 'auFile' && el.files[0]) saveAudio(el.files[0]);
   else if (el.id === 'shotFile' && el.files[0]) startCrop(el.files[0]);
+  else if (el.id === 'planFile' && el.files[0]){ const f = el.files[0]; el.value = ''; readPlanFile(f); }
 });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target.dataset?.bind === 'score'){
@@ -3098,6 +3321,80 @@ const ACT = {
   'tt-off': t => { const f = state.ttf, v = t.dataset.v; f.off = (f.off || []).includes(v) ? f.off.filter(x => x !== v) : [...(f.off || []), v]; const b = $('#ttSess'); if (b) b.innerHTML = ttSessHtml(); },
   'tt-week': t => { state.ttWeek = (state.ttWeek || 0) + Number(t.dataset.d); render(); },
   'tt-week0': () => { state.ttWeek = 0; render(); },
+  'plan-upload': () => $('#planFile')?.click(),
+  'plan-sel': t => { state.planSel = t.dataset.id; render(); },
+  'plan-edit': () => { state.planEdit = !state.planEdit; render(); },
+  'plan-goto': t => { state.ttView = 'plan'; state.planSel = t.dataset.id; render(); setTimeout(() => $(`#pd-${t.dataset.i}`)?.scrollIntoView({block:'center'}), 50); },
+  'plan-done': t => {
+    const pl = planOf(t.dataset.id); if (!pl) return; const no = t.dataset.no;
+    if (pl.done[no]) delete pl.done[no]; else pl.done[no] = Date.now();
+    touch(); refreshPlanUI();
+  },
+  'plan-start': () => { state.ov = {kind:'planStart', id:state.planSel}; renderOv(); },
+  'plan-start-save': () => {
+    const v = $('#plan-sdate')?.value; if (!v){ toast('시작일을 골라 주세요.'); return; }
+    const o = state.ov;
+    if (o.pending){ data.settings.plans.push({...o.pending, startDate:v}); state.planSel = o.pending.planId; state.ttView = 'plan'; toast('수강 계획을 추가했어요.'); }
+    else { planOf(o.id).startDate = v; toast('시작일을 바꿨어요.'); }
+    touch(); closeOv();
+  },
+  'plan-export': () => {
+    const pl = planOf(state.planSel), f = planToFile(pl), errs = validatePlan(f);
+    if (errs.length){ alert('내보낼 수 없어요: ' + errs[0]); return; }
+    downloadBlob(new Blob([JSON.stringify(f, null, 2)], {type:'application/json'}), `${pl.title}.json`.replace(/[\\/:*?"<>|]/g, '_'));
+  },
+  'plan-revert': () => {
+    const pl = planOf(state.planSel); if (!pl?.original || !confirm('처음 올린 파일 상태로 되돌릴까요? 앱에서 수정한 내용은 사라지고, 시작일과 완료 표시는 유지돼요.')) return;
+    withUndo('계획을 원본으로 되돌렸어요.', () => { const nos = new Set(pl.original.days.flatMap(d => d.items.map(it => it.no))); Object.assign(pl, planContent(pl.original)); pl.done = Object.fromEntries(Object.entries(pl.done).filter(([no]) => nos.has(Number(no)))); });
+    render();
+  },
+  'plan-del': () => {
+    const pl = planOf(state.planSel); if (!pl || !confirm(`"${pl.title}" 계획을 지울까요? 완료 표시도 함께 지워져요.`)) return;
+    withUndo('수강 계획을 지웠어요.', () => { data.settings.plans = plans().filter(x => x !== pl); state.planSel = null; });
+    render();
+  },
+  'plan-title': () => { const pl = planOf(state.planSel), v = prompt('계획 이름', pl.title); if (v && v.trim()){ pl.title = v.trim(); touch(); render(); } },
+  'plan-rate': () => {
+    const pl = planOf(state.planSel), v = prompt('배속 (예: 1.3)', pl.playbackRate); if (v === null) return;
+    const n = Number(v); if (!(n > 0) || n > 4){ alert('0보다 크고 4 이하인 숫자로 넣어 주세요.'); return; }
+    pl.playbackRate = Math.round(n * 100) / 100; touch(); render();
+  },
+  'pd-push': t => {
+    const pl = planOf(state.planSel), i = Number(t.dataset.i), d = pl.days[i]; if (!d?.items.length) return;
+    if (i === pl.days.length - 1) pl.days.push({type:'study', items:[]});
+    const nx = pl.days[i + 1]; nx.type = 'study'; nx.items = [...d.items, ...nx.items]; d.items = [];
+    touch(); render(); toast(`${i + 1}일차 강의를 ${i + 2}일차로 넘겼어요.`);
+  },
+  'pd-type': t => { const d = planOf(state.planSel).days[Number(t.dataset.i)]; if (d.items.length) return; d.type = d.type === 'buffer' ? 'study' : 'buffer'; touch(); render(); },
+  'pd-add': t => { planOf(state.planSel).days.splice(Number(t.dataset.i) + 1, 0, {type:'study', items:[]}); touch(); render(); },
+  'pd-del': t => { const pl = planOf(state.planSel), i = Number(t.dataset.i); if (pl.days[i].items.length || pl.days.length < 2) return; pl.days.splice(i, 1); touch(); render(); toast('그날을 지우고 뒤 일정을 하루 당겼어요.'); },
+  'pif-open': t => { state.ov = {kind:'planItem', id:t.dataset.id, no:Number(t.dataset.no)}; renderOv(); },
+  'pif-new': () => { state.ov = {kind:'planItem', id:state.planSel, isNew:true}; renderOv(); },
+  'pif-save': () => {
+    const o = state.ov, pl = planOf(o.id), v = id => ($('#' + id)?.value || '').trim();
+    const dur = Number(v('pif-dur')), dayI = Number(v('pif-day'));
+    if (!isInt(dur) || dur <= 0){ toast('강의 시간은 1 이상의 정수(분)로 넣어 주세요.'); return; }
+    if (!v('pif-title')){ toast('강의 제목을 넣어 주세요.'); return; }
+    let it;
+    if (o.isNew){
+      const no = Number(v('pif-no'));
+      if (!isInt(no) || no < 0){ toast('강의 번호는 정수로 넣어 주세요.'); return; }
+      if (planAll(pl).some(x => x.it.no === no)){ toast(`${no}강은 이미 있어요.`); return; }
+      it = {no}; pl.excluded = pl.excluded.filter(x => x !== no);
+    } else {
+      const f = planAll(pl).find(x => x.it.no === o.no); it = f.it; pl.days[f.i].items = pl.days[f.i].items.filter(x => x !== it);
+    }
+    Object.assign(it, {lecture:v('pif-lecture'), title:v('pif-title'), durationMin:dur});
+    const tgt = pl.days[dayI]; tgt.type = 'study'; tgt.items = [...tgt.items, it].sort((a, b) => a.no - b.no);
+    touch(); closeOv(); toast(o.isNew ? `${it.no}강을 추가했어요.` : `${it.no}강을 고쳤어요.`);
+  },
+  'pif-del': () => {
+    const o = state.ov, pl = planOf(o.id), f = planAll(pl).find(x => x.it.no === o.no); if (!f) return;
+    if (!confirm(`${o.no}강을 계획에서 뺄까요? 제외 목록에 들어가요.`)) return;
+    closeOv();
+    withUndo(`${o.no}강을 계획에서 뺐어요.`, () => { pl.days[f.i].items = pl.days[f.i].items.filter(x => x.no !== o.no); pl.excluded = [...new Set([...pl.excluded, o.no])].sort((a, b) => a - b); delete pl.done[o.no]; });
+    render();
+  },
   'tt-view': t => { state.ttView = t.dataset.v; render(); },
   'cal-step': t => { const now = new Date(), ym = state.calMonth || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2,'0')}`; const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + Number(t.dataset.d), 1); state.calMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}`; render(); },
   'cal-today': () => { state.calMonth = null; state.calSel = null; render(); },
