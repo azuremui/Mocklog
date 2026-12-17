@@ -461,6 +461,39 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;border
 .tt-k.pl b{font-size:10.5px}
 @media (min-width:700px) and (min-height:560px){ .tt-c.plrow{min-height:70px} .tt-k.pl b{font-size:12px} }
 
+.ctOn{box-shadow:inset 0 0 0 2px var(--ink)}
+.favchip{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:99px;padding-right:2px;background:var(--card)}
+.favchip .fchip{border:0;background:none;padding-right:4px}
+.favx{font-size:16px;padding:2px 8px}
+
+/* 메모 */
+.homebar{gap:8px}
+.gearbtn{display:inline-flex;align-items:center;gap:5px}
+.gearbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.msplit{display:block}
+@media (min-width:700px) and (min-height:560px){ .msplit{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:18px;align-items:start} .mlist{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);max-height:calc(100dvh - 90px);overflow-y:auto} }
+.mitem{display:block;width:100%;border:0;background:var(--card);border-radius:14px;padding:12px 14px;margin:8px 0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.mitem.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.mitem b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mitem .snip{margin-top:2px}
+.mmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--sub);margin-top:6px}
+.mpin{color:var(--omr);font-weight:800}
+.medit textarea#mm-body{min-height:220px;font-size:16px;line-height:1.6}
+.mtool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.mtool select{width:auto;flex:1;min-width:120px}
+.mtool .btn{width:auto}
+.mck{display:flex;gap:8px;align-items:center;padding:4px 0}
+.mck input[type=text]{flex:1}
+.mck.done input[type=text]{text-decoration:line-through;color:var(--sub)}
+.mbox{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--card);flex:none;display:grid;place-items:center;color:transparent;font-weight:800;padding:0;cursor:pointer}
+.mck.done .mbox{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.mimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:6px}
+.mimgs figure{position:relative;margin:0;border-radius:10px;overflow:hidden;background:var(--field)}
+.mimgs img{display:block;width:100%;height:120px;object-fit:cover;cursor:zoom-in;background:#fff}
+.mimgs figure.big{grid-column:1/-1}
+.mimgs figure.big img{height:auto;object-fit:contain;cursor:zoom-out}
+.mimgs .x{position:absolute;top:4px;right:4px;background:var(--card);border-radius:50%;width:28px;height:28px;padding:0}
+
 /* 회차별 성적표 */
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
@@ -568,7 +601,7 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;border
       <button data-act="tab" data-tab="notes"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8.5h6"/></svg><span>오답노트</span></button>
       <button data-act="tab" data-tab="tt"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9 5v15M14.5 10v10M8 3v3M16 3v3"/></svg><span>시간표</span></button>
       <button data-act="tab" data-tab="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 3h4M18 6.5l1.5-1.5"/></svg><span>타이머</span></button>
-      <button data-act="tab" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>설정</span></button>
+      <button data-act="tab" data-tab="memo"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12.5A.5.5 0 0 1 5.5 20V4a.5.5 0 0 1 .5-.5z"/><path d="M14.5 3.5V8h4.5M8.5 12h7M8.5 15.5h5"/></svg><span>메모</span></button>
     </nav>
     <div class="sideuser" id="sideUser"></div>
   </aside>
@@ -582,7 +615,7 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;border
     <button data-act="tab" data-tab="notes"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8.5h6"/></svg>오답노트</button>
     <button data-act="tab" data-tab="tt"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9 5v15M14.5 10v10M8 3v3M16 3v3"/></svg>시간표</button>
     <button data-act="tab" data-tab="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 3h4M18 6.5l1.5-1.5"/></svg>타이머</button>
-    <button data-act="tab" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>설정</button>
+    <button data-act="tab" data-tab="memo"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12.5A.5.5 0 0 1 5.5 20V4a.5.5 0 0 1 .5-.5z"/><path d="M14.5 3.5V8h4.5M8.5 12h7M8.5 15.5h5"/></svg>메모</button>
   </nav>
 </div>
 
@@ -649,6 +682,7 @@ function defaultData(){
       collections:[],
       tt:null,
       plans:[],
+      timerCustom:null,
       layout:{phone:null, tablet:null},
     },
     exams: TEMPLATE.map(([m,name,type]) => ({id:newId(), name, type, month:m, date:'', scores:{}, wrongs:[], memo:{}})),
@@ -673,6 +707,10 @@ function normalize(d){
   s.layout = {phone: normLayout(s.layout?.phone), tablet: normLayout(s.layout?.tablet)};
   s.tt = normTT(s.tt);
   s.plans = normPlans(s.plans);
+  { const t = s.timerCustom && typeof s.timerCustom === 'object' ? s.timerCustom : {};
+    const okMin = v => Number.isInteger(v) && v >= 1 && v <= 600;
+    s.timerCustom = {name:typeof t.name === 'string' ? t.name : '', min:okMin(t.min) ? t.min : 30,
+      favs:Array.isArray(t.favs) ? t.favs.filter(f => f && okMin(f.min)).map(f => ({name:String(f.name || ''), min:f.min})).slice(0, 12) : []}; }
   s.collections = Array.isArray(s.collections) ? s.collections.filter(c => c && c.id).map(c => ({id:c.id, name:c.name || '이름 없는 모음집', createdAt:c.createdAt || Date.now(), auto:c.auto || ''})) : [];
   if (!s.defColsDone){
     // 통합사회·통합과학 모음집을 처음 한 번 만들어 두고, 그 과목 오답은 자동으로 담기게 함
@@ -1301,7 +1339,7 @@ function renderHome(){
   if (state.editHome) return renderHomeEdit();
   const wide = isWide(), L = layout().filter(it => !it.hidden);
   const notice = PREVIEW ? `<div class="notice">미리보기 모드: 이 화면에서는 기록이 저장되지 않아요. 실제 앱에서는 정상적으로 저장돼요.</div>` : mode === 'local' ? `<div class="notice">지금은 로컬 모드라 이 브라우저에만 저장돼요. config.js에 Firebase 설정을 넣으면 로그인해서 어느 기기에서나 볼 수 있어요.</div>` : '';
-  const bar = `<div class="homebar"><button class="btn sm ghost" data-act="home-edit">카드 편집</button></div>`;
+  const bar = `<div class="homebar"><button class="btn sm ghost" data-act="home-edit">카드 편집</button><button class="btn sm ghost gearbtn" data-act="tab" data-tab="settings" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>설정</span></button></div>`;
   const cards = L.map(it => { const h = homeCard(it); return h && wide ? `<div class="${it.size === 'w' ? 'w2' : ''}">${h}</div>` : h; }).join('');
   if (!cards) return notice + bar + `<section class="card"><p class="sub" style="margin:0">보이는 카드가 없어요. 카드 편집에서 켜 주세요.</p></section>`;
   return notice + bar + (wide ? `<div class="hgrid">${cards}</div>` : cards);
@@ -1618,10 +1656,10 @@ function toast(msg, sticky=false){
 // ═════════════════════════ 듣기 음원 (이 기기에만 저장) ═════════════════════════
 const idb = {
   p:null,
-  open(){ return this.p ??= new Promise((res, rej) => { const r = indexedDB.open('mocklog-media', 2);
+  open(){ return this.p ??= new Promise((res, rej) => { const r = indexedDB.open('mocklog-media', 3);
     r.onupgradeneeded = () => { const db = r.result;
       if (!db.objectStoreNames.contains('files')) db.createObjectStore('files');
-      for (const n of ['notes','images']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, {keyPath:'id'}); };
+      for (const n of ['notes','images','memos']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, {keyPath:'id'}); };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
   async tx(name, mode, fn){ const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction(name, mode), q = fn(t.objectStore(name)); t.oncomplete = () => res(q?.result ?? null); t.onerror = () => rej(t.error); }); },
   get(k){ return this.tx('files', 'readonly', st => st.get(k)); },
@@ -1660,7 +1698,9 @@ async function saveAudio(file){
 
 // ═════════════════════════ 모의고사 타이머 ═════════════════════════
 const timer = { subj:null, total:0, remain:0, endAt:0, running:false, done:false, warned:{w10:false, w5:false}, audio:false, laps:[] };
-const LAP_SUBJ = ['ko'];
+const LAP_SUBJ = ['ko', 'custom'];
+const TC = () => data.settings.timerCustom;
+const timerLabel = k => k === 'custom' ? (TC().name.trim() || '직접 설정 타이머') : (subjects().find(x => x.key === k)?.name || '');
 const tElapsed = () => timer.total - (timer.running ? Math.max(0, timer.endAt - Date.now()) : timer.remain);
 const tLapSum = () => timer.laps.reduce((a, b) => a + b, 0);
 function timerLap(){ const ms = Math.max(0, tElapsed() - tLapSum()); if (ms < 1000) return; timer.laps.push(ms); }
@@ -1676,10 +1716,24 @@ function lapTableHtml(){
     + timer.laps.map((ms, i) => { acc += ms; return `<div class="laprow ${ms === max ? 'max' : ''}" style="grid-template-columns:56px minmax(0,1fr) 62px 86px"><b>${i + 1}구간</b><div><div class="bar" style="height:8px;border-radius:4px;width:${Math.max(4, ms / max * 100)}%"></div></div><span class="lt">${clock(ms, true)}</span><span class="sub" style="text-align:right;white-space:nowrap">누적 ${clock(acc, true)}</span></div>`; }).join('') + `</div>`;
 }
 function timerMinutes(key){
+  if (key === 'custom') return TC().min;
   const old = data.settings.system === 'old';
   return {ko:80, ma:100, en: media ? 70 : 50, hi:30, s1: old ? 30 : 40, s2: old ? 30 : 40, fl:40}[key] ?? 60;
 }
 const timerStarted = () => timer.subj && (timer.running || timer.remain < timer.total);
+function ctRead(){
+  const v = id => ($('#' + id)?.value ?? '').trim(), d = state.ctDraft || {name:TC().name, h:Math.floor(TC().min / 60), m:TC().min % 60};
+  const h = $('#ct-h') ? Math.max(0, Math.floor(Number(v('ct-h')) || 0)) : d.h, m = $('#ct-m') ? Math.max(0, Math.floor(Number(v('ct-m')) || 0)) : d.m;
+  return {name:$('#ct-name') ? v('ct-name') : d.name, h:h + Math.floor(m / 60), m:m % 60};
+}
+function ctApply(){
+  const d = state.ctDraft || ctRead(), min = d.h * 60 + d.m;
+  if (!(min >= 1 && min <= 600)){ toast('1분에서 10시간 사이로 넣어 주세요.'); return; }
+  if (timerStarted() && !timer.done && !confirm('진행 중인 타이머를 초기화하고 새 시간으로 바꿀까요?')) return;
+  Object.assign(TC(), {name:d.name.trim(), min}); state.ctDraft = null; touch();
+  setTimerSubj('custom'); render(); toast(`${timerLabel('custom')} ${fmtM(min)} 준비됐어요. 시작을 눌러 주세요.`);
+  if (!isWide()) setTimeout(() => $('#tm-ring')?.scrollIntoView({block:'center'}), 30);
+}
 function setTimerSubj(k){
   stopPreview();
   Object.assign(timer, {subj:k, total:timerMinutes(k) * 60000, running:false, done:false, warned:{w10:false, w5:false}, audio: k === 'en' && !!media});
@@ -1715,8 +1769,7 @@ function timerFinish(){
   if (LAP_SUBJ.includes(timer.subj) && timer.laps.length){ const rest = timer.total - tLapSum(); if (rest >= 1000) timer.laps.push(rest); }
   timer.remain = 0; timer.running = false; timer.done = true;
   enAudio.pause(); syncWake(); beep(BEEP_END);
-  const s = subjects().find(x => x.key === timer.subj);
-  toast(`${s ? s.name + ' ' : ''}시험 시간이 끝났어요.`, true);
+  toast(timer.subj === 'custom' ? `${timerLabel('custom')} 시간이 끝났어요.` : `${timerLabel(timer.subj)} 시험 시간이 끝났어요.`, true);
   if (state.tab === 'timer') render(); else markRun();
   renderFs();
 }
@@ -1725,23 +1778,31 @@ function markRun(){ document.querySelectorAll('[data-tab="timer"]').forEach(b =>
 
 function renderTimer(){
   const subs = subjects();
-  if (timer.subj && !subs.some(s => s.key === timer.subj)) timer.subj = null;
-  const running = timer.running, s = subs.find(x => x.key === timer.subj);
-  let h = `<section class="card"><h2>과목</h2><div class="tgrid">${subs.map(x => `<button class="tsub ${timer.subj === x.key ? 'on' : ''}" data-act="tm-subj" data-s="${x.key}" ${running ? 'disabled' : ''}>
+  if (timer.subj && timer.subj !== 'custom' && !subs.some(s => s.key === timer.subj)) timer.subj = null;
+  const running = timer.running, s = timer.subj === 'custom' ? {key:'custom', name:timerLabel('custom')} : subs.find(x => x.key === timer.subj);
+  const tc = TC(), dr = state.ctDraft || {name:tc.name, h:Math.floor(tc.min / 60), m:tc.min % 60};
+  let h = `<section class="card ${timer.subj === 'custom' ? 'ctOn' : ''}"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">직접 설정</h2>${timer.subj === 'custom' ? `<span class="tag">사용 중</span>` : ''}</div>
+    <input id="ct-name" value="${esc(dr.name)}" placeholder="이름 (선택, 예: 수학 하프)" autocomplete="off" aria-label="타이머 이름" ${running ? 'disabled' : ''}>
+    <div class="grid2" style="margin:8px 0 0"><div class="roundbox"><input id="ct-h" inputmode="numeric" value="${dr.h}" aria-label="시간" ${running ? 'disabled' : ''}><span>시간</span></div>
+      <div class="roundbox"><input id="ct-m" inputmode="numeric" value="${dr.m}" aria-label="분" ${running ? 'disabled' : ''}><span>분</span></div></div>
+    <div class="chipsrow wrap" style="margin-top:8px">${[10, 20, 30, 45, 60].map(m => `<button class="fchip" data-act="ct-quick" data-v="${m}" ${running ? 'disabled' : ''}>${m}분</button>`).join('')}</div>
+    ${tc.favs.length ? `<div class="setlabel">즐겨찾기</div><div class="chipsrow wrap">${tc.favs.map((f, i) => `<span class="favchip"><button class="fchip" data-act="ct-fav" data-i="${i}" ${running ? 'disabled' : ''}>${esc(f.name || '이름 없음')} ${fmtM(f.min)}</button><button class="x favx" data-act="ct-fav-del" data-i="${i}" aria-label="${esc(f.name || '이름 없음')} ${fmtM(f.min)} 즐겨찾기 지우기" ${running ? 'disabled' : ''}>×</button></span>`).join('')}</div>` : ''}
+    <div class="grid2" style="margin:10px 0 0"><button class="btn" data-act="ct-set" ${running ? 'disabled' : ''}>이 시간으로 준비</button><button class="btn ghost" data-act="ct-fav-add" ${running ? 'disabled' : ''}>즐겨찾기에 저장</button></div></section>`;
+  h += `<section class="card"><h2>과목</h2><div class="tgrid">${subs.map(x => `<button class="tsub ${timer.subj === x.key ? 'on' : ''}" data-act="tm-subj" data-s="${x.key}" ${running ? 'disabled' : ''}>
     <b>${esc(x.name)}</b><span>${timerMinutes(x.key)}분${x.key === 'en' && media ? ', 듣기 포함' : ''}</span></button>`).join('')}</div></section>`;
-  if (!s) return h + `<section class="card"><p class="sub" style="margin:0">과목을 고르면 시험 시간에 맞춰 타이머가 준비돼요.</p></section>`;
+  if (!s) return h + `<section class="card"><p class="sub" style="margin:0">시간을 직접 정하거나 과목을 고르면 타이머가 준비돼요.</p></section>`;
   const R = 54, C = 2 * Math.PI * R, frac = timer.total ? timer.remain / timer.total : 0;
   const main = running ? '일시정지' : timer.done ? '다시 시작' : timer.remain < timer.total ? '계속' : '시작';
   h += `<section class="card tcard"><div class="ring ${timer.remain <= 300000 && timerStarted() ? 'low' : ''}" id="tm-ring">
       <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="${R}"/><circle class="bar2" id="tm-bar" cx="60" cy="60" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>
-      <div class="mid"><div id="tm-time" role="timer" aria-live="off">${clock(timer.remain)}</div><div id="tm-sub">${esc(s.name)} ${timerMinutes(s.key)}분</div></div></div>
+      <div class="mid"><div id="tm-time" role="timer" aria-live="off">${clock(timer.remain)}</div><div id="tm-sub">${esc(s.name)} ${s.key === 'custom' ? fmtM(timerMinutes(s.key)) : timerMinutes(s.key) + '분'}</div></div></div>
     ${LAP_SUBJ.includes(s.key)
       ? `<div class="tbtns" style="grid-template-columns:1.6fr 1fr 1fr;max-width:420px"><button class="btn" data-act="tm-main">${main}</button><button class="btn ghost" data-act="tm-lap" ${running ? '' : 'disabled'}>랩</button><button class="btn ghost" data-act="tm-reset" ${timerStarted() ? '' : 'disabled'}>초기화</button></div>
          <div class="fs-lap" id="tm-lap" style="font-size:15px"></div>`
       : `<div class="tbtns"><button class="btn" data-act="tm-main">${main}</button><button class="btn ghost" data-act="tm-reset" ${timerStarted() ? '' : 'disabled'}>초기화</button></div>`}
     <button class="btn ghost" data-act="tm-fs" style="max-width:360px;margin-top:8px">전체화면으로 보기</button>
     ${LAP_SUBJ.includes(s.key) ? `<div id="tm-laps" style="width:100%;display:flex;justify-content:center">${lapTableHtml()}</div>` : ''}
-    <div id="tm-msg" role="status">${timer.done ? '시험 종료' : running ? `종료 예정 ${clockTime(new Date(timer.endAt))}` : ''}</div>
+    <div id="tm-msg" role="status">${timer.done ? (s.key === 'custom' ? '시간 종료' : '시험 종료') : running ? `종료 예정 ${clockTime(new Date(timer.endAt))}` : ''}</div>
     <p class="hint" style="margin:6px 0 0">종료 10분 전, 5분 전, 종료 때 알림음이 울려요. 타이머가 도는 동안 화면이 꺼지지 않아요. 다른 앱으로 나가 있어도 시간은 정확히 흐르지만, 알림음은 앱으로 돌아왔을 때 울려요.</p></section>`;
   if (s.key === 'en'){
     h += `<section class="card"><h2>영어 듣기 음원</h2>`;
@@ -1865,9 +1926,10 @@ function renderFs(){
   el.innerHTML = html; tickFs();
 }
 function fsTimerHtml(){
-  const s = subjects().find(x => x.key === timer.subj); if (!s) return '';
+  if (!timer.subj) return '';
+  const s = {key:timer.subj, name:timerLabel(timer.subj)}, cu = s.key === 'custom';
   const main = timer.running ? '일시정지' : timer.done ? '다시 시작' : timer.remain < timer.total ? '계속' : '시작';
-  return `<div class="fs-top"><div><div class="fs-t1">${esc(s.name)} 모의고사</div><div class="fs-t2">시험 시간 ${timerMinutes(s.key)}분</div></div>
+  return `<div class="fs-top"><div><div class="fs-t1">${esc(s.name)}${cu ? '' : ' 모의고사'}</div><div class="fs-t2">${cu ? `설정 시간 ${fmtM(timerMinutes(s.key))}` : `시험 시간 ${timerMinutes(s.key)}분`}</div></div>
       <button class="fs-close" data-act="fs-close">닫기</button></div>
     <div class="fs-mid"><div class="fs-label" id="fs-label"></div><div class="fs-time" id="fs-time" role="timer"></div><div class="fs-sub" id="fs-sub"></div><div class="fs-prog"><i id="fs-prog"></i></div><div class="fs-lap" id="fs-lap"></div></div>
     <div class="fs-bot">${LAP_SUBJ.includes(s.key) && timer.running
@@ -1897,7 +1959,7 @@ function tickFs(){
   let time, label, sub = '', prog = 0, over = false, low = false;
   if (state.fs.kind === 'timer'){
     time = clock(timer.remain);
-    label = timer.done ? '시험 종료' : timer.running ? '남은 시간' : timer.remain < timer.total ? '일시정지' : '시작 전';
+    label = timer.done ? (timer.subj === 'custom' ? '시간 종료' : '시험 종료') : timer.running ? '남은 시간' : timer.remain < timer.total ? '일시정지' : '시작 전';
     sub = timer.running ? `종료 예정 ${clockTime(new Date(timer.endAt))}` : '';
     prog = timer.total ? 1 - timer.remain / timer.total : 0;
     low = timer.remain <= 300000 && timerStarted();
@@ -2935,6 +2997,116 @@ function newCollection(){
   data.settings.collections.push(c); touch(); return c;
 }
 
+// ═════════════════════════ 메모 (기록 본문과 따로 저장) ═════════════════════════
+const memos = new Map();
+const normMemo = m => ({id:m.id, title:String(m.title || ''), body:String(m.body || ''), subj:m.subj || '', pinned:!!m.pinned,
+  checks:Array.isArray(m.checks) ? m.checks.filter(c => c && c.id).map(c => ({id:c.id, text:String(c.text || ''), done:!!c.done})) : [],
+  imgs:Array.isArray(m.imgs) ? m.imgs.filter(i => i && i.id) : [], createdAt:m.createdAt || Date.now(), updatedAt:m.updatedAt || Date.now()});
+const memoStore = {
+  async load(){
+    memos.clear();
+    try {
+      if (store.cloud()){
+        let snap; try { snap = await fb.F.getDocs(store.col('memos')); } catch { snap = await fb.F.getDocsFromCache(store.col('memos')); }
+        snap.forEach(d => memos.set(d.id, normMemo({...d.data(), id:d.id})));
+      } else (await idb.all('memos')).forEach(m => memos.set(m.id, normMemo(m)));
+    } catch (err) { console.warn('메모를 불러오지 못함', err); }
+  },
+  save(m){
+    memos.set(m.id, m);
+    const v = JSON.parse(JSON.stringify(m));
+    const pr = store.cloud() ? fb.F.setDoc(store.ref('memos', m.id), v) : idb.put('memos', v);
+    return Promise.resolve(pr).catch(err => { console.error(err); if (!PREVIEW) toast(err?.code === 'permission-denied' ? '메모 저장이 거부됐어요. 보안 규칙을 확인해 주세요.' : '메모를 저장하지 못했어요.'); });
+  },
+  del(id){
+    memos.delete(id);
+    const pr = store.cloud() ? fb.F.deleteDoc(store.ref('memos', id)) : idb.remove('memos', id);
+    return Promise.resolve(pr).catch(console.error);
+  },
+};
+let memoTimer = null, memoUndo = null;
+const curMemo = () => memos.get(state.memoId);
+function memoTouch(m, delay=600){ m.updatedAt = Date.now(); clearTimeout(memoTimer); memoTimer = setTimeout(() => { memoTimer = null; memoStore.save(m); refreshMemoList(); }, delay); }
+function flushMemo(){ if (memoTimer){ clearTimeout(memoTimer); memoTimer = null; const m = curMemo(); if (m) memoStore.save(m); } }
+const memoEmpty = m => !m.title.trim() && !m.body.trim() && !m.checks.length && !m.imgs.length;
+function leaveMemo(){
+  flushMemo();
+  const m = curMemo();
+  if (m && memoEmpty(m)) memoStore.del(m.id);
+  state.memoId = null;
+}
+function memoList(){
+  const q = (state.mq || '').trim().toLowerCase(), f = state.mSubj || '';
+  return [...memos.values()].filter(m => (!f || (f === '-' ? !m.subj : m.subj === f)) && (!q || [m.title, m.body, ...m.checks.map(c => c.text)].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => (b.pinned - a.pinned) || (b.updatedAt - a.updatedAt));
+}
+function memoItem(m){
+  const first = m.title.trim() || m.body.trim().split('\n')[0] || (m.checks[0]?.text) || '새 메모';
+  const rest = m.title.trim() ? m.body.trim() : m.body.trim().split('\n').slice(1).join(' ');
+  const d = new Date(m.updatedAt), dl = isoOf(d) === todayIso() ? clockTime(d) : `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  const nDone = m.checks.filter(c => c.done).length;
+  return `<button class="mitem ${m.id === state.memoId ? 'on' : ''}" data-act="memo-open" data-id="${m.id}"><b>${m.pinned ? '<span class="mpin">📌 </span>' : ''}${esc(first)}</b>
+    ${rest ? `<span class="snip" style="display:-webkit-box">${esc(rest.slice(0, 120))}</span>` : ''}
+    <span class="mmeta"><span>${dl}</span>${m.subj ? `<span class="tag plain">${esc(subjName(m.subj))}</span>` : ''}${m.checks.length ? `<span>할 일 ${nDone}/${m.checks.length}</span>` : ''}${m.imgs.length ? `<span>사진 ${m.imgs.length}</span>` : ''}</span></button>`;
+}
+function memoListHtml(){
+  const L = memoList();
+  return L.length ? L.map(memoItem).join('') : `<p class="sub" style="margin:10px 4px">${memos.size ? '조건에 맞는 메모가 없어요.' : '아직 메모가 없어요. "새 메모"로 시작해 보세요.'}</p>`;
+}
+function refreshMemoList(){ const b = $('#memoList'); if (b){ b.innerHTML = memoListHtml(); } }
+function memoListPanel(){
+  const used = subjects().filter(s => [...memos.values()].some(m => m.subj === s.key));
+  return `<div class="row" style="gap:8px;margin:4px 0 8px"><input id="mm-q" type="search" placeholder="메모 검색" value="${esc(state.mq || '')}" autocomplete="off" aria-label="메모 검색"><button class="btn sm" data-act="memo-new" style="width:auto;white-space:nowrap">새 메모</button></div>
+    ${used.length ? `<div class="chipsrow"><button class="fchip ${!state.mSubj ? 'on' : ''}" data-act="memo-subj" data-s="">전체</button>${used.map(s => `<button class="fchip ${state.mSubj === s.key ? 'on' : ''}" data-act="memo-subj" data-s="${s.key}">${esc(s.name)}</button>`).join('')}<button class="fchip ${state.mSubj === '-' ? 'on' : ''}" data-act="memo-subj" data-s="-">태그 없음</button></div>` : ''}
+    <div id="memoList">${memoListHtml()}</div>`;
+}
+function memoEditor(m, wide){
+  return `${wide ? '' : `<button class="back" data-act="memo-back">‹ 메모 목록</button>`}
+    <section class="card medit">
+      <div class="mtool"><select id="mm-subj" aria-label="과목 태그"><option value="">과목 태그 없음</option>${subjects().map(s => `<option value="${s.key}" ${m.subj === s.key ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+        <button class="btn sm ${m.pinned ? '' : 'ghost'}" data-act="memo-pin" aria-pressed="${m.pinned}">${m.pinned ? '고정됨' : '위로 고정'}</button>
+        <button class="btn sm danger" data-act="memo-del">삭제</button></div>
+      <input id="mm-title" value="${esc(m.title)}" placeholder="제목" autocomplete="off" aria-label="제목" style="font-size:18px;font-weight:700;margin-bottom:8px">
+      <textarea id="mm-body" placeholder="내용을 적어 보세요" aria-label="내용">${esc(m.body)}</textarea>
+    </section>
+    <section class="card"><h2>할 일</h2>
+      <div id="mm-checks">${m.checks.map(c => `<div class="mck ${c.done ? 'done' : ''}"><button class="mbox" data-act="mck-tog" data-id="${c.id}" aria-pressed="${c.done}" aria-label="완료 표시">✓</button>
+        <input type="text" data-mck="${c.id}" value="${esc(c.text)}" aria-label="할 일"><button class="x" data-act="mck-del" data-id="${c.id}" aria-label="할 일 지우기">×</button></div>`).join('')}</div>
+      <div class="row" style="gap:8px;margin-top:6px"><input id="mck-new" placeholder="할 일 추가" enterkeyhint="done" autocomplete="off" aria-label="새 할 일"><button class="btn sm ghost" data-act="mck-add" style="width:auto;flex:none;white-space:nowrap">추가</button></div>
+    </section>
+    <section class="card"><h2>사진</h2>
+      ${m.imgs.length ? `<div class="mimgs">${m.imgs.map(im => `<figure><img data-img="${im.id}" data-act="mimg-zoom" alt="메모 사진"><button class="x" data-act="mimg-del" data-id="${im.id}" aria-label="사진 지우기">×</button></figure>`).join('')}</div>` : ''}
+      <label class="btn ghost" style="display:block;text-align:center;margin-top:8px">사진 찍기 또는 고르기<input id="mm-img" type="file" accept="image/*" multiple hidden></label>
+    </section>
+    <p class="hint" style="text-align:center">적는 대로 자동 저장돼요.</p>`;
+}
+function renderMemo(){
+  const wide = isWide(), m = curMemo();
+  if (!wide && m) return memoEditor(m, false);
+  if (!wide) return memoListPanel();
+  return `<div class="msplit"><div class="mlist">${memoListPanel()}</div><div>${m ? memoEditor(m, true) : `<section class="card"><p class="sub" style="margin:0">왼쪽에서 메모를 고르거나 "새 메모"를 눌러 주세요.</p></section>`}</div></div>`;
+}
+async function addMemoImages(files){
+  const m = curMemo(); if (!m) return;
+  for (const f of files){
+    try {
+      const im = await loadImageFile(f), k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      const id = newId(); store.setImg(id, compress(c), {memoId:m.id}); m.imgs.push({id});
+    } catch { toast('사진 하나를 열지 못했어요.'); }
+  }
+  memoTouch(m, 0); render();
+}
+function showUndoBar(label, act){
+  let bar = $('#undoBar');
+  if (!bar){ bar = document.createElement('div'); bar.id = 'undoBar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+  bar.innerHTML = `<span>${esc(label)}</span><button data-act="${act}">되돌리기</button>`;
+  requestAnimationFrame(() => bar.classList.add('show'));
+}
+function commitMemoUndo(){ if (!memoUndo) return; clearTimeout(memoUndo.timer); for (const im of memoUndo.m.imgs) store.delImg(im.id); memoUndo = null; $('#undoBar')?.classList.remove('show'); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ flushMemo(); commitMemoUndo(); } });
+
 // ═════════════════════════ 그리기 ═════════════════════════
 function render(){
   const keepY = window.scrollY;
@@ -2954,7 +3126,8 @@ function render(){
       if (e) v.innerHTML = renderDetail(e, false);
       else { state.examId = null; v.innerHTML = renderExams(); }
     }
-  } else { title = '설정'; v.innerHTML = renderSettings(); }
+  } else if (state.tab === 'memo'){ title = '메모'; v.innerHTML = renderMemo(); }
+  else { title = '설정'; v.innerHTML = `<button class="back" data-act="tab" data-tab="home">‹ 분석</button>` + renderSettings(); }
   $('#title').textContent = title;
   $('#sideUser').textContent = mode === 'cloud' ? (user?.email || '') : '로컬 모드';
   const list = $('.elist'); if (list) list.scrollTop = listTop;
@@ -2975,6 +3148,10 @@ document.addEventListener('input', ev => {
   const el = ev.target;
   if ((el.id === 'cropStr' || el.id === 'cropLight') && state.crop){ state.crop[el.id === 'cropStr' ? 'k' : 'light'] = Number(el.value); clearTimeout(scanTimer); scanTimer = setTimeout(drawScan, 40); return; }
   if (el.id === 'n-q'){ state.nq = el.value; const L = $('#n-list'); if (L){ L.innerHTML = colListHtml(); hydrateImgs(L); } return; }
+  if (el.id === 'mm-q'){ state.mq = el.value; refreshMemoList(); return; }
+  if (el.id === 'mm-title' || el.id === 'mm-body'){ const m = curMemo(); if (m){ m[el.id === 'mm-title' ? 'title' : 'body'] = el.value; memoTouch(m); } return; }
+  if (el.dataset.mck){ const m = curMemo(), c = m?.checks.find(x => x.id === el.dataset.mck); if (c){ c.text = el.value; memoTouch(m); } return; }
+  if (el.id === 'ct-name' || el.id === 'ct-h' || el.id === 'ct-m'){ state.ctDraft = ctRead(); return; }
   if (el.id === 'wr-no'){ state.wr.no = el.value; return; }
   if (state.ttf && el.id && el.id.startsWith('tt-')){
     if (el.id === 'tt-sdate' || el.id === 'tt-count'){ state.ttf[el.id === 'tt-sdate' ? 'startDate' : 'count'] = el.value; const b = $('#ttSess'); if (b) b.innerHTML = ttSessHtml(); return; }
@@ -3060,6 +3237,8 @@ document.addEventListener('change', ev => {
   else if (el.id === 'importFile' && el.files[0]) importJson(el.files[0]);
   else if (el.id === 'auFile' && el.files[0]) saveAudio(el.files[0]);
   else if (el.id === 'shotFile' && el.files[0]) startCrop(el.files[0]);
+  else if (el.id === 'mm-subj'){ const m = curMemo(); if (m){ m.subj = el.value; memoTouch(m, 0); } }
+  else if (el.id === 'mm-img' && el.files.length){ const fs = [...el.files]; el.value = ''; addMemoImages(fs); }
   else if (el.id === 'planFile' && el.files[0]){ const f = el.files[0]; el.value = ''; readPlanFile(f); }
 });
 document.addEventListener('keydown', ev => {
@@ -3071,6 +3250,7 @@ document.addEventListener('keydown', ev => {
   }
   if (ev.key === 'Enter' && (ev.target.id === 'wr-no' || ev.target.id === 'wr-note')){ ev.preventDefault(); ACT['add-wrong'](); }
   if (ev.key === 'Enter' && (ev.target.id === 'pw')) ACT.login();
+  if (ev.key === 'Enter' && ev.target.id === 'mck-new'){ ev.preventDefault(); ACT['mck-add'](); return; }
   if (ev.key === 'Enter' && ev.target.id === 'q-short'){ ev.preventDefault(); ACT['q-submit'](); return; }
   if (ev.key === 'Escape' && state.ov){ closeOv(); return; }
   if (ev.key === 'Escape' && state.wn){ if (state.crop){ state.crop = null; renderSheet(); } else closeSheet(); return; }
@@ -3089,6 +3269,41 @@ const ACT = {
     if (timerStarted() && !timer.done && timer.subj !== t.dataset.s && !confirm('진행 중인 타이머를 초기화하고 과목을 바꿀까요?')) return;
     setTimerSubj(t.dataset.s); render();
   },
+  'ct-quick': t => { if (timer.running) return; const m = Number(t.dataset.v); state.ctDraft = {...ctRead(), h:Math.floor(m / 60), m:m % 60}; ctApply(); },
+  'ct-set': () => { if (timer.running) return; ctApply(); },
+  'ct-fav': t => { if (timer.running) return; const f = TC().favs[Number(t.dataset.i)]; if (!f) return; state.ctDraft = {name:f.name, h:Math.floor(f.min / 60), m:f.min % 60}; ctApply(); },
+  'ct-fav-add': () => {
+    const d = ctRead(), min = d.h * 60 + d.m;
+    if (!(min >= 1 && min <= 600)){ toast('1분에서 10시간 사이로 넣어 주세요.'); return; }
+    const favs = TC().favs;
+    if (favs.some(f => f.name === d.name.trim() && f.min === min)){ toast('이미 즐겨찾기에 있어요.'); return; }
+    if (favs.length >= 12){ toast('즐겨찾기는 12개까지예요. 안 쓰는 것을 지워 주세요.'); return; }
+    favs.push({name:d.name.trim(), min}); state.ctDraft = d; touch(); render(); toast('즐겨찾기에 저장했어요.');
+  },
+  'ct-fav-del': t => { const favs = TC().favs, f = favs[Number(t.dataset.i)]; if (!f || !confirm(`"${f.name || '이름 없음'} ${fmtM(f.min)}" 즐겨찾기를 지울까요?`)) return; favs.splice(Number(t.dataset.i), 1); state.ctDraft = ctRead(); touch(); render(); },
+  'memo-new': () => {
+    leaveMemo();
+    const m = normMemo({id:newId(), subj:state.mSubj && state.mSubj !== '-' ? state.mSubj : ''}); memos.set(m.id, m); state.memoId = m.id;
+    render(); setTimeout(() => $('#mm-body')?.focus(), 50);
+  },
+  'memo-open': t => { if (state.memoId === t.dataset.id) return; leaveMemo(); state.memoId = t.dataset.id; render(); if (!isWide()) window.scrollTo(0, 0); },
+  'memo-back': () => { leaveMemo(); render(); window.scrollTo(0, 0); },
+  'memo-subj': t => { state.mSubj = t.dataset.s; render(); },
+  'memo-pin': () => { const m = curMemo(); if (!m) return; m.pinned = !m.pinned; memoTouch(m, 0); render(); },
+  'memo-del': () => {
+    const m = curMemo(); if (!m) return;
+    if (!memoEmpty(m) && !confirm('이 메모를 지울까요?')) return;
+    clearTimeout(memoTimer); memoTimer = null; commitMemoUndo(); commitUndo();
+    memoStore.del(m.id); state.memoId = null; render();
+    if (memoEmpty(m)) return;
+    memoUndo = {m, timer:setTimeout(commitMemoUndo, 7000)}; showUndoBar('메모를 지웠어요.', 'memo-undo');
+  },
+  'memo-undo': () => { if (!memoUndo) return; clearTimeout(memoUndo.timer); const m = memoUndo.m; memoUndo = null; $('#undoBar')?.classList.remove('show'); memoStore.save(m); state.memoId = m.id; render(); toast('되돌렸어요.'); },
+  'mck-add': () => { const m = curMemo(), inp = $('#mck-new'), v = (inp?.value || '').trim(); if (!m || !v) return; m.checks.push({id:newId(), text:v, done:false}); memoTouch(m, 0); render(); $('#mck-new')?.focus(); },
+  'mck-tog': t => { const m = curMemo(), c = m?.checks.find(x => x.id === t.dataset.id); if (!c) return; c.done = !c.done; memoTouch(m, 0); render(); },
+  'mck-del': t => { const m = curMemo(); if (!m) return; m.checks = m.checks.filter(x => x.id !== t.dataset.id); memoTouch(m, 0); render(); },
+  'mimg-zoom': t => t.closest('figure')?.classList.toggle('big'),
+  'mimg-del': t => { const m = curMemo(); if (!m || !confirm('이 사진을 지울까요?')) return; m.imgs = m.imgs.filter(x => x.id !== t.dataset.id); store.delImg(t.dataset.id); memoTouch(m, 0); render(); },
   'tm-main': () => { timer.running ? timerPause() : timerStart(); render(); },
   'tm-reset': () => {
     if (timer.running && !confirm('타이머를 초기화할까요?')) return;
@@ -3170,7 +3385,7 @@ const ACT = {
     if (sec == null && e.scores[k].laps?.length && confirm('문항별 기록도 함께 지울까요?')) e.scores[k].laps = [];
     touch(); syncWake(); render();
   },
-  tab: t => { state.esel = null; state.nsel = null; if (t.dataset.tab === 'notes' && state.tab === 'notes'){ state.colOpen = null; state.pick = null; } go({tab:t.dataset.tab, examId:null, editHome:false}); },
+  tab: t => { if (state.tab === 'memo' && t.dataset.tab !== 'memo') leaveMemo(); state.esel = null; state.nsel = null; if (t.dataset.tab === 'notes' && state.tab === 'notes'){ state.colOpen = null; state.pick = null; } go({tab:t.dataset.tab, examId:null, editHome:false}); },
   'home-edit': () => go({editHome:true}),
   'home-done': () => go({editHome:false}),
   'lay-move': t => {
@@ -3530,7 +3745,7 @@ const ACT = {
   'crop-undo': () => { state.crop.strokes.pop(); drawScan(); refreshEraserButtons(); },
   'crop-clear': () => { state.crop.strokes = []; drawScan(); refreshEraserButtons(); },
   'crop-save': t => saveCrop(t.dataset.kind),
-  'export-json': () => download(JSON.stringify({...data, notes:Object.fromEntries([...notes].filter(([, n]) => n.text.trim()).map(([k, n]) => [k, {text:n.text}]))}, null, 2), `모의고사기록_${data.settings.year}.json`, 'application/json'),
+  'export-json': () => download(JSON.stringify({...data, notes:Object.fromEntries([...notes].filter(([, n]) => n.text.trim()).map(([k, n]) => [k, {text:n.text}])), memos:[...memos.values()].map(m => ({...m, imgs:[]}))}, null, 2), `모의고사기록_${data.settings.year}.json`, 'application/json'),
   'export-csv': () => {
     const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
     const rows = [['시험','종류','회차','시행일','과목','원점수','표준점수','백분위','등급','맞은 문항','전체 문항','풀이 시간(분)']];
@@ -3564,6 +3779,7 @@ function importJson(file){
       if (!Array.isArray(d.exams)) throw new Error('형식 오류');
       if (!confirm(`불러온 파일의 시험 ${d.exams.length}개로 지금 기록을 바꿀까요? 현재 기록은 사라져요.`)) return;
       data = normalize(d); flush();
+      if (Array.isArray(d.memos)) for (const m of d.memos) if (m && m.id && !memos.has(m.id)) memoStore.save(normMemo({...m, imgs:[]}));
       if (d.notes && typeof d.notes === 'object') for (const [k, v] of Object.entries(d.notes)) if (findWrong(k) && v?.text){ const n = noteOf(k); n.text = v.text; store.setNote(k, n); }
       go({tab:'home', examId:null});
     } catch { alert('이 앱에서 내보낸 JSON 파일이 아니에요.'); }
@@ -3613,7 +3829,7 @@ window.addEventListener('offline', () => { if (data) setSave('오프라인: 기�
 
 async function init(){
   loadMedia().then(() => { if (data && state.tab === 'timer') render(); });
-  if (mode === 'local'){ user = {email:'로컬 모드'}; await loadData(); await store.loadNotes(); show('app'); render(); setSave(PREVIEW ? '미리보기 (저장 안 됨)' : '이 기기에 저장'); return; }
+  if (mode === 'local'){ user = {email:'로컬 모드'}; await loadData(); await store.loadNotes(); await memoStore.load(); show('app'); render(); setSave(PREVIEW ? '미리보기 (저장 안 됨)' : '이 기기에 저장'); return; }
   try {
     const base = `https://www.gstatic.com/firebasejs/${FB_VER}`;
     const [appM, authM, fsM] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`), import(`${base}/firebase-firestore.js`)]);
@@ -3628,7 +3844,7 @@ async function init(){
     user = u;
     if (!u){ data = null; show('login'); return; }
     show('boot'); $('#boot').textContent = '기록을 불러오는 중…';
-    try { await loadData(); await store.loadNotes(); show('app'); go({tab:'home', examId:null}); setSave(navigator.onLine ? '저장됨' : '오프라인: 기기에 보관 중'); }
+    try { await loadData(); await store.loadNotes(); await memoStore.load(); show('app'); go({tab:'home', examId:null}); setSave(navigator.onLine ? '저장됨' : '오프라인: 기기에 보관 중'); }
     catch (err) {
       console.error(err);
       $('#boot').textContent = err?.code === 'permission-denied'
