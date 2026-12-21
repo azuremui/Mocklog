@@ -494,6 +494,27 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;border
 .mimgs figure.big img{height:auto;object-fit:contain;cursor:zoom-out}
 .mimgs .x{position:absolute;top:4px;right:4px;background:var(--card);border-radius:50%;width:28px;height:28px;padding:0}
 
+/* 실수노트 */
+.mxsplit{display:block}
+@media (min-width:700px) and (min-height:560px){ .mxsplit{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:18px;align-items:start} .mxside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px)} }
+.mxtree button{display:flex;justify-content:space-between;width:100%;border:0;background:none;font:inherit;color:inherit;padding:8px 10px;border-radius:10px;text-align:left;cursor:pointer}
+.mxtree button.on{background:var(--ink);color:var(--card)}
+.mxtree .s{font-weight:800;margin-top:6px}
+.mxtree .u{padding-left:22px;font-size:14px}
+.mxtree .n{opacity:.7;font-size:13px}
+.mxc{background:var(--card);border-radius:16px;padding:14px 16px;margin:10px 0}
+.mxc .mxtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.stars{color:#e8a400;font-size:17px;letter-spacing:1px;white-space:nowrap}
+.stars .off{color:var(--line)}
+.mxlab{font-size:12px;font-weight:700;color:var(--sub);margin:8px 0 2px}
+.mxtxt{white-space:pre-wrap;font-size:15px;line-height:1.55}
+.mxcom{background:var(--omr-weak);border-radius:10px;padding:8px 10px;margin-top:4px}
+.mxacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mxacts .btn{width:auto;font-size:13px;padding:7px 11px}
+.starpick{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;max-width:420px}
+.starpick button{border:0;background:none;font-size:28px;line-height:1;padding:4px 0;color:var(--line);cursor:pointer;min-height:40px}
+.starpick button.on{color:#e8a400}
+
 /* 회차별 성적표 */
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
@@ -682,6 +703,7 @@ function defaultData(){
       collections:[],
       tt:null,
       plans:[],
+      mxUnits:{},
       timerCustom:null,
       layout:{phone:null, tablet:null},
     },
@@ -707,6 +729,7 @@ function normalize(d){
   s.layout = {phone: normLayout(s.layout?.phone), tablet: normLayout(s.layout?.tablet)};
   s.tt = normTT(s.tt);
   s.plans = normPlans(s.plans);
+  s.mxUnits = s.mxUnits && typeof s.mxUnits === 'object' && !Array.isArray(s.mxUnits) ? Object.fromEntries(Object.entries(s.mxUnits).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.filter(x => typeof x === 'string' && x.trim())])) : {};
   { const t = s.timerCustom && typeof s.timerCustom === 'object' ? s.timerCustom : {};
     const okMin = v => Number.isInteger(v) && v >= 1 && v <= 600;
     s.timerCustom = {name:typeof t.name === 'string' ? t.name : '', min:okMin(t.min) ? t.min : 30,
@@ -1656,10 +1679,10 @@ function toast(msg, sticky=false){
 // ═════════════════════════ 듣기 음원 (이 기기에만 저장) ═════════════════════════
 const idb = {
   p:null,
-  open(){ return this.p ??= new Promise((res, rej) => { const r = indexedDB.open('mocklog-media', 3);
+  open(){ return this.p ??= new Promise((res, rej) => { const r = indexedDB.open('mocklog-media', 4);
     r.onupgradeneeded = () => { const db = r.result;
       if (!db.objectStoreNames.contains('files')) db.createObjectStore('files');
-      for (const n of ['notes','images','memos']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, {keyPath:'id'}); };
+      for (const n of ['notes','images','memos','mistakes']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, {keyPath:'id'}); };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
   async tx(name, mode, fn){ const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction(name, mode), q = fn(t.objectStore(name)); t.oncomplete = () => res(q?.result ?? null); t.onerror = () => rej(t.error); }); },
   get(k){ return this.tx('files', 'readonly', st => st.get(k)); },
@@ -2383,6 +2406,12 @@ function pickView(){
     <div class="pickbar"><button class="btn ghost" data-act="pick-cancel">취소</button><button class="btn" data-act="pick-done" ${sel.size ? '' : 'disabled'}>${sel.size}개 담기</button></div></section>`;
 }
 function renderNotes(){
+  const wide = isWide(), mx = state.notesView === 'mx';
+  const seg = `<div class="seg" role="tablist" style="margin-top:4px"><button role="tab" class="${mx ? '' : 'on'}" aria-selected="${!mx}" data-act="notes-view" data-v="wrong">오답 모음집</button>${MX_BOOKS.map(b => `<button role="tab" class="${mx && mxBook().id === b.id ? 'on' : ''}" aria-selected="${mx && mxBook().id === b.id}" data-act="notes-view" data-v="mx" data-b="${b.id}">${esc(b.name)}</button>`).join('')}</div>`;
+  if (mx) return seg + renderMx();
+  return seg + renderWrongNotes();
+}
+function renderWrongNotes(){
   const wide = isWide();
   if (state.colOpen && state.colOpen !== 'all' && !data.settings.collections.some(c => c.id === state.colOpen)) state.colOpen = null;
   if (wide) return `<div class="nsplit"><div class="ncols">${colsPanel(true)}</div><div>${colView(true)}</div></div>`;
@@ -2960,6 +2989,8 @@ function renderOv(){
   const k = state.ov.kind;
   const keep = el.scrollTop;
   if (k === 'reset'){ el.innerHTML = resetHtml(); return; }
+  if (k === 'mx'){ el.innerHTML = mxFormHtml(); hydrateImgs(el); return; }
+  if (k === 'mxpdf'){ el.innerHTML = mxPdfHtml(); return; }
   if (k === 'planStart'){ el.innerHTML = planStartHtml(); return; }
   if (k === 'planItem'){ el.innerHTML = planItemHtml(); return; }
   el.innerHTML = k === 'quizSetup' ? quizSetupHtml(state.ov.o) : k === 'quiz' ? quizHtml() : k === 'nf' ? nfHtml() : k === 'tt' ? ttFormHtml() : k === 'tti' ? ttImgHtml() : pdfSetupHtml(state.ov.o);
@@ -2995,6 +3026,215 @@ function newCollection(){
   if (!name || !name.trim()) return null;
   const c = {id:newId(), name:name.trim(), createdAt:Date.now()};
   data.settings.collections.push(c); touch(); return c;
+}
+
+// ═════════════════════════ 실수노트 (지금은 수학, 나중에 다른 과목 묶음도 같은 구조로 추가) ═════════════════════════
+// 새 과목 묶음을 만들려면 MX_BOOKS에 {id, name, subjects:[{key, name, units:[...]}]}를 하나 더 넣으면 됨
+const MX_BOOKS = [
+  {id:'math', name:'수학 실수노트', subjects:[
+    {key:'alg', name:'대수', units:['지수함수와 로그함수', '삼각함수', '수열']},
+    {key:'cal1', name:'미적분Ⅰ', units:['함수의 극한과 연속', '미분', '적분']},
+    {key:'cal2', name:'미적분Ⅱ', units:['수열의 극한', '미분법', '적분법']},
+    {key:'ps', name:'확률과 통계', units:['경우의 수', '확률', '통계']},
+  ]},
+];
+const mistakes = new Map();
+const STAR_MAX = 20, STAR_COMPACT = 10;  // 별은 20개까지, 10개를 넘으면 '★ × 12'처럼 숫자로 표시
+const mxBook = () => MX_BOOKS.find(b => b.id === state.mxBook) || MX_BOOKS[0];
+const mxSubj = (book, key) => book.subjects.find(x => x.key === key);
+const mxUnits = (book, key) => { const base = mxSubj(book, key)?.units || []; const extra = (data.settings.mxUnits[`${book.id}:${key}`] || []).filter(u => !base.includes(u)); return [...base, ...extra]; };
+const mxLast = m => Math.max(m.createdAt || 0, ...(m.repeats || []));
+const normMx = m => ({id:m.id, book:m.book || 'math', subj:m.subj || '', unit:String(m.unit || ''), what:String(m.what || ''), comment:String(m.comment || ''), source:String(m.source || ''),
+  stars:Math.min(STAR_MAX, Math.max(1, Math.round(Number(m.stars) || 1))), repeats:Array.isArray(m.repeats) ? m.repeats.filter(Number.isFinite) : [],
+  imgs:Array.isArray(m.imgs) ? m.imgs.filter(i => i && i.id) : [], createdAt:m.createdAt || Date.now(), updatedAt:m.updatedAt || Date.now()});
+const mxStore = {
+  async load(){
+    mistakes.clear();
+    try {
+      if (store.cloud()){
+        let snap; try { snap = await fb.F.getDocs(store.col('mistakes')); } catch { snap = await fb.F.getDocsFromCache(store.col('mistakes')); }
+        snap.forEach(d => mistakes.set(d.id, normMx({...d.data(), id:d.id})));
+      } else (await idb.all('mistakes')).forEach(m => mistakes.set(m.id, normMx(m)));
+    } catch (err) { console.warn('실수노트를 불러오지 못함', err); }
+  },
+  save(m){
+    mistakes.set(m.id, m);
+    const v = JSON.parse(JSON.stringify(m));
+    const pr = store.cloud() ? fb.F.setDoc(store.ref('mistakes', m.id), v) : idb.put('mistakes', v);
+    return Promise.resolve(pr).catch(err => { console.error(err); if (!PREVIEW) toast(err?.code === 'permission-denied' ? '실수노트 저장이 거부됐어요. 보안 규칙을 확인해 주세요.' : '실수노트를 저장하지 못했어요.'); });
+  },
+  del(id){ mistakes.delete(id); const pr = store.cloud() ? fb.F.deleteDoc(store.ref('mistakes', id)) : idb.remove('mistakes', id); return Promise.resolve(pr).catch(console.error); },
+};
+const mxSort = (a, b) => (b.stars - a.stars) || (mxLast(b) - mxLast(a));
+function mxFiltered(){
+  const bk = mxBook(), q = (state.mxq || '').trim().toLowerCase();
+  return [...mistakes.values()].filter(m => m.book === bk.id && (!state.mxS || m.subj === state.mxS) && (!state.mxU || m.unit === state.mxU)
+    && (!q || [m.what, m.comment, m.source, m.unit].join(' ').toLowerCase().includes(q))).sort(mxSort);
+}
+const starsHtml = n => `<span class="stars" aria-label="중요도 별 ${n}개">${n > STAR_COMPACT ? `★ × ${n}` : '★'.repeat(n)}</span>`;
+function mxCard(m){
+  const bk = mxBook(), sj = mxSubj(bk, m.subj), d = new Date(m.createdAt), last = m.repeats.length ? new Date(m.repeats[m.repeats.length - 1]) : null;
+  return `<article class="mxc"><div class="mxtop">${starsHtml(m.stars)}<span class="tag plain">${esc(sj?.name || '')} · ${esc(m.unit)}</span>
+      <span class="sub" style="margin-left:auto">${d.getMonth() + 1}/${d.getDate()}${m.repeats.length ? `, 반복 ${m.repeats.length}번 (최근 ${last.getMonth() + 1}/${last.getDate()})` : ''}</span></div>
+    ${m.source ? `<div class="sub" style="margin-bottom:4px">출처: ${esc(m.source)}</div>` : ''}
+    <div class="mxlab">실수한 부분</div><div class="mxtxt">${esc(m.what)}</div>
+    ${m.comment ? `<div class="mxlab">미래의 나에게</div><div class="mxtxt mxcom">${esc(m.comment)}</div>` : ''}
+    ${m.imgs.length ? `<div class="mimgs">${m.imgs.map(im => `<figure><img data-img="${im.id}" data-act="mimg-zoom" alt="풀이 사진"></figure>`).join('')}</div>` : ''}
+    <div class="mxacts"><button class="btn" data-act="mx-again" data-id="${m.id}" ${m.stars >= STAR_MAX ? 'disabled' : ''}>${m.stars >= STAR_MAX ? `중요도 최대 (★ ${STAR_MAX})` : '또 실수했어요 ★+1'}</button><button class="btn ghost" data-act="mx-edit" data-id="${m.id}">수정</button></div></article>`;
+}
+function mxTree(){
+  const bk = mxBook(), all = [...mistakes.values()].filter(m => m.book === bk.id);
+  const cnt = (s2, u) => all.filter(m => (!s2 || m.subj === s2) && (!u || m.unit === u)).length;
+  let h = `<div class="mxtree"><button class="${!state.mxS ? 'on' : ''}" data-act="mx-f" data-s="" data-u=""><b>전체</b><span class="n">${all.length}</span></button>`;
+  for (const sj of bk.subjects){
+    h += `<button class="s ${state.mxS === sj.key && !state.mxU ? 'on' : ''}" data-act="mx-f" data-s="${sj.key}" data-u=""><span>${esc(sj.name)}</span><span class="n">${cnt(sj.key)}</span></button>`;
+    if (state.mxS === sj.key) for (const u of mxUnits(bk, sj.key)) h += `<button class="u ${state.mxU === u ? 'on' : ''}" data-act="mx-f" data-s="${sj.key}" data-u="${esc(u)}"><span>${esc(u)}</span><span class="n">${cnt(sj.key, u)}</span></button>`;
+  }
+  return h + `</div>`;
+}
+function mxChips(){
+  const bk = mxBook(), all = [...mistakes.values()].filter(m => m.book === bk.id);
+  let h = `<div class="chipsrow"><button class="fchip ${!state.mxS ? 'on' : ''}" data-act="mx-f" data-s="" data-u="">전체 ${all.length}</button>${bk.subjects.map(sj => `<button class="fchip ${state.mxS === sj.key ? 'on' : ''}" data-act="mx-f" data-s="${sj.key}" data-u="">${esc(sj.name)} ${all.filter(m => m.subj === sj.key).length}</button>`).join('')}</div>`;
+  if (state.mxS) h += `<div class="chipsrow"><button class="fchip ${!state.mxU ? 'on' : ''}" data-act="mx-f" data-s="${state.mxS}" data-u="">단원 전체</button>${mxUnits(bk, state.mxS).map(u => `<button class="fchip ${state.mxU === u ? 'on' : ''}" data-act="mx-f" data-s="${state.mxS}" data-u="${esc(u)}">${esc(u)} ${all.filter(m => m.subj === state.mxS && m.unit === u).length}</button>`).join('')}</div>`;
+  return h;
+}
+function renderMx(){
+  const wide = isWide(), L = mxFiltered(), bk = mxBook(), sj = mxSubj(bk, state.mxS);
+  const scope = sj ? `${sj.name}${state.mxU ? ` · ${state.mxU}` : ''}` : '전체';
+  const top = `<div class="row" style="gap:8px;margin:2px 0 8px"><input id="mx-q" type="search" placeholder="실수 내용·comment·출처 검색" value="${esc(state.mxq || '')}" autocomplete="off" aria-label="실수노트 검색">
+      <button class="btn sm" data-act="mx-new" style="width:auto;white-space:nowrap">새 실수</button></div>
+    <div class="row between" style="margin:0 0 4px"><span class="sub">${esc(scope)}, ${L.length}개 (중요도 높은 순)</span><button class="btn sm ghost" data-act="mx-pdf" style="width:auto" ${L.length ? '' : 'disabled'}>PDF로 출력</button></div>`;
+  const list = `<div id="mxList">${L.length ? L.map(mxCard).join('') : `<section class="card"><p class="sub" style="margin:0">${mistakes.size ? '이 범위에는 기록한 실수가 없어요.' : '아직 기록한 실수가 없어요. "새 실수"로 시작해 보세요.'}</p></section>`}</div>`;
+  if (wide) return `<div class="mxsplit"><div class="mxside card">${mxTree()}</div><div>${top}${list}</div></div>`;
+  return mxChips() + top + list;
+}
+function mxFormHtml(){
+  const f = state.mxf, bk = mxBook(), units = f.subj ? mxUnits(bk, f.subj) : [];
+  return `<div class="sh-in"><div class="sh-top"><div><div class="fs-t1">${f.id ? '실수 수정' : '새 실수'}</div><div class="fs-t2">${esc(bk.name)}</div></div><button class="fs-close" data-act="ov-close">닫기</button></div>
+    <section class="card">
+      <div class="setlabel">과목</div><div class="chipsrow wrap">${bk.subjects.map(sj => `<button class="fchip ${f.subj === sj.key ? 'on' : ''}" data-act="mxf-subj" data-v="${sj.key}">${esc(sj.name)}</button>`).join('')}</div>
+      <div class="setlabel">단원</div>
+      ${f.subj ? `<div class="row" style="gap:8px"><select id="mxf-unit" aria-label="단원">${f.unit ? '' : '<option value="">단원을 골라 주세요</option>'}${units.map(u => `<option ${u === f.unit ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>
+        <button class="btn sm ghost" data-act="mxf-unit-add" style="width:auto;white-space:nowrap">단원 추가</button></div>` : `<p class="sub" style="margin:0">과목을 먼저 골라 주세요.</p>`}
+      <div class="setlabel">출처 (선택)</div><input id="mxf-source" value="${esc(f.source)}" placeholder="예: 6월 모평 21번, 쎈 미적분Ⅰ 345번" autocomplete="off" aria-label="출처">
+    </section>
+    <section class="card">
+      <div class="setlabel">어떤 부분에서 실수했나요? <span style="color:var(--omr)">필수</span></div>
+      <textarea id="mxf-what" placeholder="예: 로그의 밑 조건(밑 > 0, 밑 ≠ 1)을 확인하지 않음" aria-label="실수한 부분" style="min-height:110px">${esc(f.what)}</textarea>
+      <div class="setlabel">미래의 나에게</div>
+      <textarea id="mxf-comment" placeholder="예: 로그 나오면 밑·진수 조건부터 적고 시작하기!" aria-label="미래의 나에게" style="min-height:90px">${esc(f.comment)}</textarea>
+      <div class="setlabel">중요도</div>
+      <div class="row between" style="margin:-2px 0 2px"><span class="sub">별 ${f.stars}개</span><span class="sub">최대 ${STAR_MAX}개</span></div>
+      <div class="starpick" role="radiogroup" aria-label="중요도">${Array.from({length:STAR_MAX}, (_, i) => i + 1).map(n => `<button class="${n <= f.stars ? 'on' : ''}" data-act="mxf-star" data-v="${n}" role="radio" aria-checked="${n === f.stars}" aria-label="별 ${n}개">★</button>`).join('')}</div>
+      <div class="setlabel">사진 (선택)</div>
+      ${f.imgs.length || f.newImgs.length ? `<div class="mimgs">${f.imgs.map(im => `<figure><img data-img="${im.id}" alt="풀이 사진"><button class="x" data-act="mxf-img-del" data-id="${im.id}" aria-label="사진 지우기">×</button></figure>`).join('')}${f.newImgs.map((u, i) => `<figure><img src="${u}" alt="새 사진"><button class="x" data-act="mxf-new-del" data-i="${i}" aria-label="사진 지우기">×</button></figure>`).join('')}</div>` : ''}
+      <label class="btn ghost" style="display:block;text-align:center;margin-top:8px">사진 찍기 또는 고르기<input id="mxf-img" type="file" accept="image/*" multiple hidden></label>
+    </section>
+    <button class="btn" data-act="mxf-save">${f.id ? '저장' : '실수노트에 추가'}</button>
+    ${f.id ? `<button class="btn danger" data-act="mxf-del" style="margin-top:8px">이 기록 삭제</button>` : ''}</div>`;
+}
+async function mxAddImages(files){
+  const f = state.mxf; if (!f) return;
+  for (const file of files){
+    try { const im = await loadImageFile(file), k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); f.newImgs.push(compress(c));
+    } catch { toast('사진 하나를 열지 못했어요.'); }
+  }
+  renderOv();
+}
+let mxUndo = null;
+function commitMxUndo(){ if (!mxUndo) return; clearTimeout(mxUndo.timer); for (const im of mxUndo.m.imgs) store.delImg(im.id); mxUndo = null; $('#undoBar')?.classList.remove('show'); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') commitMxUndo(); });
+function mxPdfHtml(){
+  const o = state.ov.o;
+  return `<div class="sh-in"><div class="sh-top"><div><div class="fs-t1">PDF로 출력</div><div class="fs-t2">${esc(o.title)}</div></div><button class="fs-close" data-act="ov-close">닫기</button></div>
+    <section class="card"><p class="sub" style="margin:0 0 12px">지금 보고 있는 범위의 실수 ${o.n}개를 A4 2단으로 정리해요. 단원마다 제목 띠로 나누고, 단원 안에서는 중요도가 높은 순서로 넣어요.</p>
+      <button class="btn" data-act="mxpdf-go" ${o.busy ? 'disabled' : ''}>${o.busy ? '만드는 중…' : 'PDF 만들기'}</button>
+      <p class="hint" id="pdfMsg" style="margin:10px 0 0">${o.msg || ''}</p>
+      ${o.blob ? `<div class="grid2" style="margin:8px 0 0"><button class="btn" data-act="pdf-share">공유·저장</button><button class="btn ghost" data-act="pdf-dl">다운로드</button></div>` : ''}</section></div>`;
+}
+async function makeMxPdf(o){
+  const setMsg = t => { o.msg = t; const m = $('#pdfMsg'); if (m) m.textContent = t; };
+  o.busy = true; o.blob = null; renderOv();
+  try {
+    setMsg('준비 중…');
+    if (!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const bk = mxBook(), order = [];
+    for (const sj of bk.subjects) for (const u of mxUnits(bk, sj.key)) order.push(`${sj.key}|${u}`);
+    const L = mxFiltered().sort((a, b) => { const ia = order.indexOf(`${a.subj}|${a.unit}`), ib = order.indexOf(`${b.subj}|${b.unit}`); return (ia - ib) || mxSort(a, b); });
+    const imgs = {};
+    for (let i = 0; i < L.length; i++){ setMsg(`사진 불러오는 중 ${i + 1}/${L.length}`); for (const im of L[i].imgs){ const u = await store.getImg(im.id); if (u) imgs[im.id] = await loadImgUrl(u); } }
+    // A4 200dpi, 2단. 단원이 바뀌면 쪽 전체 폭의 제목 띠, 그 아래 카드는 덜 찬 단에 차례로 배치
+    const PW = 1654, PH = 2339, M = 110, CW = PW - M * 2, GUT = 50, COLW = (CW - GUT) / 2, TOP = M + 100, BOT = PH - M - 30, FONT = getComputedStyle(document.body).fontFamily;
+    const BAND = 64, BGAP = 18, CGAP = 22, PAD = 22, LH = 37, TW = COLW - PAD * 2;
+    const mc = document.createElement('canvas').getContext('2d');
+    const sections = [];
+    for (const m of L){ const key = `${m.subj}|${m.unit}`; let s = sections[sections.length - 1]; if (!s || s.key !== key){ s = {key, title:`${mxSubj(bk, m.subj)?.name || ''} · ${m.unit}`, items:[]}; sections.push(s); } s.items.push(m); }
+    const measure = m => {
+      mc.font = `26px ${FONT}`;
+      const what = m.what.split('\n').flatMap(l => wrapLines(mc, l || ' ', TW));
+      const com = m.comment ? m.comment.split('\n').flatMap(l => wrapLines(mc, l || ' ', TW - 24)) : [];
+      const ims = m.imgs.map(im => imgs[im.id]).filter(Boolean).map(im => { const w = Math.min(TW, im.naturalWidth), h = im.naturalHeight * w / im.naturalWidth, k = Math.min(1, 520 / h); return {im, w:w * k, h:h * k}; });
+      const H = 56 + (m.source ? 38 : 0) + 40 + what.length * LH + (com.length ? 16 + 44 + com.length * LH + 8 : 0) + ims.reduce((a, x) => a + x.h + 16, 0) + PAD;
+      return {what, com, ims, H:Math.min(H, BOT - TOP - BAND - BGAP)};
+    };
+    const pages = []; let ops = [], colY = [TOP, TOP];
+    const newPage = () => { pages.push(ops); ops = []; colY = [TOP, TOP]; };
+    const band = (title, cont) => { const y = Math.max(colY[0], colY[1]); ops.push({t:'band', y, text:title + (cont ? ' (계속)' : ''), n:cont ? null : sections.find(s => s.title === title)?.items.length}); colY = [y + BAND + BGAP, y + BAND + BGAP]; };
+    for (const sec of sections){
+      const first = measure(sec.items[0]);
+      if (Math.max(colY[0], colY[1]) + BAND + BGAP + first.H > BOT && (colY[0] > TOP || colY[1] > TOP)) newPage();
+      band(sec.title, false);
+      for (const m of sec.items){
+        const c0 = measure(m);
+        let c = colY[0] <= colY[1] ? 0 : 1;
+        if (colY[c] + c0.H > BOT){ if (colY[1 - c] + c0.H <= BOT) c = 1 - c; else { newPage(); band(sec.title, true); c = 0; } }
+        ops.push({t:'card', x:M + c * (COLW + GUT), y:colY[c], m, ...c0});
+        colY[c] += c0.H + CGAP;
+      }
+      colY = [Math.max(...colY) + 6, Math.max(...colY) + 6];
+    }
+    if (ops.length || !pages.length) pages.push(ops);
+    const pdf = new window.jspdf.jsPDF({unit:'mm', format:'a4', compress:true});
+    const title = state.ov.o.title, ds = (() => { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; })();
+    for (let p = 0; p < pages.length; p++){
+      setMsg(`쪽 만드는 중 ${p + 1}/${pages.length}`); await new Promise(r => setTimeout(r, 0));
+      const cv = document.createElement('canvas'); cv.width = PW; cv.height = PH; const g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, PW, PH); g.textBaseline = 'alphabetic';
+      g.fillStyle = '#111'; g.font = `bold 40px ${FONT}`; g.fillText(title, M, M + 44);
+      g.font = `26px ${FONT}`; g.fillStyle = '#777'; g.fillText(ds, PW - M - g.measureText(ds).width, M + 44);
+      g.strokeStyle = '#111'; g.lineWidth = 3; g.beginPath(); g.moveTo(M, M + 66); g.lineTo(PW - M, M + 66); g.stroke();
+      for (const op of pages[p]){
+        if (op.t === 'band'){
+          g.fillStyle = '#1c2130'; g.fillRect(M, op.y, CW, BAND); g.fillStyle = '#fff'; g.font = `bold 30px ${FONT}`; g.fillText(op.text, M + 22, op.y + 42);
+          if (op.n){ g.font = `24px ${FONT}`; const t = `${op.n}개`; g.fillText(t, PW - M - 22 - g.measureText(t).width, op.y + 41); }
+          continue;
+        }
+        const {m, what, com, ims, x} = op; let yy = op.y;
+        g.save(); g.beginPath(); g.rect(x, yy, COLW, op.H); g.clip();
+        g.strokeStyle = '#d6d8de'; g.lineWidth = 2; g.strokeRect(x + 1, yy + 1, COLW - 2, op.H - 2);
+        g.font = `30px ${FONT}`; g.fillStyle = '#e8a400'; g.fillText(m.stars > STAR_COMPACT ? `★ × ${m.stars}` : '★'.repeat(m.stars), x + PAD, yy + 44);
+        const d = new Date(m.createdAt); g.font = `21px ${FONT}`; g.fillStyle = '#777';
+        const meta = `${d.getMonth() + 1}/${d.getDate()}${m.repeats.length ? `, 반복 ${m.repeats.length}번` : ''}`; g.fillText(meta, x + COLW - PAD - g.measureText(meta).width, yy + 42);
+        yy += 56;
+        if (m.source){ g.fillStyle = '#555'; let t = `출처: ${m.source}`; while (g.measureText(t).width > TW && t.length > 4) t = t.slice(0, -2) + '…'; g.fillText(t, x + PAD, yy + 24); yy += 38; }
+        g.fillStyle = '#888'; g.font = `bold 21px ${FONT}`; g.fillText('실수한 부분', x + PAD, yy + 26); yy += 40;
+        g.fillStyle = '#111'; g.font = `26px ${FONT}`; for (const l of what){ g.fillText(l, x + PAD, yy + 28); yy += LH; }
+        if (com.length){
+          yy += 16; g.fillStyle = '#fce8ef'; g.fillRect(x + PAD, yy, TW, 44 + com.length * LH + 8);
+          g.fillStyle = '#c92a5b'; g.font = `bold 21px ${FONT}`; g.fillText('미래의 나에게', x + PAD + 12, yy + 30); yy += 44;
+          g.fillStyle = '#111'; g.font = `26px ${FONT}`; for (const l of com){ g.fillText(l, x + PAD + 12, yy + 28); yy += LH; } yy += 8;
+        }
+        for (const im of ims){ yy += 16; g.drawImage(im.im, x + PAD, yy, im.w, im.h); yy += im.h; }
+        g.restore();
+      }
+      g.font = `22px ${FONT}`; g.fillStyle = '#888'; const pn = `${p + 1} / ${pages.length}`; g.fillText(pn, (PW - g.measureText(pn).width) / 2, PH - M + 40);
+      if (p) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, 297); cv.width = cv.height = 0;
+    }
+    o.blob = pdf.output('blob'); o.fname = `${title}.pdf`.replace(/[\\/:*?"<>|]/g, '_'); o.msg = `${pages.length}쪽짜리 PDF를 만들었어요. (실수 ${L.length}개)`;
+  } catch (err) { console.error(err); o.msg = navigator.onLine ? 'PDF를 만들지 못했어요. 다시 시도해 주세요.' : '처음 한 번은 인터넷 연결이 필요해요.'; }
+  o.busy = false; renderOv();
 }
 
 // ═════════════════════════ 메모 (기록 본문과 따로 저장) ═════════════════════════
@@ -3148,6 +3388,8 @@ document.addEventListener('input', ev => {
   const el = ev.target;
   if ((el.id === 'cropStr' || el.id === 'cropLight') && state.crop){ state.crop[el.id === 'cropStr' ? 'k' : 'light'] = Number(el.value); clearTimeout(scanTimer); scanTimer = setTimeout(drawScan, 40); return; }
   if (el.id === 'n-q'){ state.nq = el.value; const L = $('#n-list'); if (L){ L.innerHTML = colListHtml(); hydrateImgs(L); } return; }
+  if (el.id === 'mx-q'){ state.mxq = el.value; const b = $('#mxList'); if (b){ const L = mxFiltered(); b.innerHTML = L.length ? L.map(mxCard).join('') : '<section class="card"><p class="sub" style="margin:0">검색 결과가 없어요.</p></section>'; hydrateImgs(b); } return; }
+  if (state.mxf && ['mxf-what','mxf-comment','mxf-source'].includes(el.id)){ state.mxf[el.id.slice(4)] = el.value; return; }
   if (el.id === 'mm-q'){ state.mq = el.value; refreshMemoList(); return; }
   if (el.id === 'mm-title' || el.id === 'mm-body'){ const m = curMemo(); if (m){ m[el.id === 'mm-title' ? 'title' : 'body'] = el.value; memoTouch(m); } return; }
   if (el.dataset.mck){ const m = curMemo(), c = m?.checks.find(x => x.id === el.dataset.mck); if (c){ c.text = el.value; memoTouch(m); } return; }
@@ -3237,6 +3479,8 @@ document.addEventListener('change', ev => {
   else if (el.id === 'importFile' && el.files[0]) importJson(el.files[0]);
   else if (el.id === 'auFile' && el.files[0]) saveAudio(el.files[0]);
   else if (el.id === 'shotFile' && el.files[0]) startCrop(el.files[0]);
+  else if (el.id === 'mxf-unit'){ state.mxf.unit = el.value; }
+  else if (el.id === 'mxf-img' && el.files.length){ const fs = [...el.files]; el.value = ''; mxAddImages(fs); }
   else if (el.id === 'mm-subj'){ const m = curMemo(); if (m){ m.subj = el.value; memoTouch(m, 0); } }
   else if (el.id === 'mm-img' && el.files.length){ const fs = [...el.files]; el.value = ''; addMemoImages(fs); }
   else if (el.id === 'planFile' && el.files[0]){ const f = el.files[0]; el.value = ''; readPlanFile(f); }
@@ -3281,6 +3525,47 @@ const ACT = {
     favs.push({name:d.name.trim(), min}); state.ctDraft = d; touch(); render(); toast('즐겨찾기에 저장했어요.');
   },
   'ct-fav-del': t => { const favs = TC().favs, f = favs[Number(t.dataset.i)]; if (!f || !confirm(`"${f.name || '이름 없음'} ${fmtM(f.min)}" 즐겨찾기를 지울까요?`)) return; favs.splice(Number(t.dataset.i), 1); state.ctDraft = ctRead(); touch(); render(); },
+  'notes-view': t => { state.notesView = t.dataset.v; if (t.dataset.b) state.mxBook = t.dataset.b; state.nsel = null; state.pick = null; render(); window.scrollTo(0, 0); },
+  'mx-f': t => { state.mxS = t.dataset.s; state.mxU = t.dataset.u; render(); },
+  'mx-new': () => { state.mxf = {id:null, subj:state.mxS || '', unit:state.mxU || '', what:'', comment:'', source:'', stars:1, imgs:[], newImgs:[], delImgs:[]}; state.ov = {kind:'mx'}; renderOv(); },
+  'mx-edit': t => { const m = mistakes.get(t.dataset.id); if (!m) return; state.mxf = {...m, imgs:[...m.imgs], newImgs:[], delImgs:[]}; state.ov = {kind:'mx'}; renderOv(); },
+  'mxf-subj': t => { const f = state.mxf; if (f.subj !== t.dataset.v){ f.subj = t.dataset.v; f.unit = ''; } renderOv(); },
+  'mxf-star': t => { state.mxf.stars = Number(t.dataset.v); renderOv(); },
+  'mxf-unit-add': () => {
+    const f = state.mxf, bk = mxBook(), v = (prompt('추가할 단원 이름 (예: 사인법칙과 코사인법칙)') || '').trim(); if (!v) return;
+    const key = `${bk.id}:${f.subj}`, cur3 = data.settings.mxUnits[key] || [];
+    if (!mxUnits(bk, f.subj).includes(v)){ data.settings.mxUnits[key] = [...cur3, v]; touch(); }
+    f.unit = v; renderOv();
+  },
+  'mxf-img-del': t => { const f = state.mxf; f.imgs = f.imgs.filter(x => x.id !== t.dataset.id); f.delImgs.push(t.dataset.id); renderOv(); },
+  'mxf-new-del': t => { state.mxf.newImgs.splice(Number(t.dataset.i), 1); renderOv(); },
+  'mxf-save': () => {
+    const f = state.mxf, bk = mxBook();
+    f.what = ($('#mxf-what')?.value ?? f.what); f.comment = ($('#mxf-comment')?.value ?? f.comment); f.source = ($('#mxf-source')?.value ?? f.source);
+    if (!f.subj){ toast('과목을 골라 주세요.'); return; }
+    if (!f.unit){ toast('단원을 골라 주세요.'); return; }
+    if (!f.what.trim()){ toast('어떤 부분에서 실수했는지 적어 주세요.'); $('#mxf-what')?.focus(); return; }
+    const old = f.id ? mistakes.get(f.id) : null;
+    const m = normMx({...(old || {}), id:f.id || newId(), book:bk.id, subj:f.subj, unit:f.unit, what:f.what.trim(), comment:f.comment.trim(), source:f.source.trim(), stars:f.stars, imgs:[...f.imgs], updatedAt:Date.now(), createdAt:old?.createdAt || Date.now()});
+    for (const u of f.newImgs){ const id = newId(); store.setImg(id, u, {mistakeId:m.id}); m.imgs.push({id}); }
+    for (const id of f.delImgs) store.delImg(id);
+    mxStore.save(m); state.mxf = null; closeOv(); toast(old ? '고쳤어요.' : '실수노트에 추가했어요.');
+  },
+  'mxf-del': () => {
+    const f = state.mxf, m = mistakes.get(f?.id); if (!m || !confirm('이 실수 기록을 지울까요?')) return;
+    commitMxUndo(); commitUndo(); mxStore.del(m.id); state.mxf = null; closeOv();
+    mxUndo = {m, timer:setTimeout(commitMxUndo, 7000)}; showUndoBar('실수 기록을 지웠어요.', 'mx-undo');
+  },
+  'mx-undo': () => { if (!mxUndo) return; clearTimeout(mxUndo.timer); const m = mxUndo.m; mxUndo = null; $('#undoBar')?.classList.remove('show'); mxStore.save(m); render(); toast('되돌렸어요.'); },
+  'mx-again': t => {
+    const m = mistakes.get(t.dataset.id); if (!m || m.stars >= STAR_MAX) return;
+    m.stars += 1; m.repeats.push(Date.now()); m.updatedAt = Date.now(); mxStore.save(m); render(); toast(`중요도가 별 ${m.stars}개가 됐어요.`);
+  },
+  'mx-pdf': () => {
+    const bk = mxBook(), sj = mxSubj(bk, state.mxS);
+    state.ov = {kind:'mxpdf', o:{title:`${bk.name}${sj ? ` ${sj.name}` : ''}${state.mxU ? ` ${state.mxU}` : ''}`, n:mxFiltered().length}}; renderOv();
+  },
+  'mxpdf-go': () => makeMxPdf(state.ov.o),
   'memo-new': () => {
     leaveMemo();
     const m = normMemo({id:newId(), subj:state.mSubj && state.mSubj !== '-' ? state.mSubj : ''}); memos.set(m.id, m); state.memoId = m.id;
@@ -3745,7 +4030,7 @@ const ACT = {
   'crop-undo': () => { state.crop.strokes.pop(); drawScan(); refreshEraserButtons(); },
   'crop-clear': () => { state.crop.strokes = []; drawScan(); refreshEraserButtons(); },
   'crop-save': t => saveCrop(t.dataset.kind),
-  'export-json': () => download(JSON.stringify({...data, notes:Object.fromEntries([...notes].filter(([, n]) => n.text.trim()).map(([k, n]) => [k, {text:n.text}])), memos:[...memos.values()].map(m => ({...m, imgs:[]}))}, null, 2), `모의고사기록_${data.settings.year}.json`, 'application/json'),
+  'export-json': () => download(JSON.stringify({...data, notes:Object.fromEntries([...notes].filter(([, n]) => n.text.trim()).map(([k, n]) => [k, {text:n.text}])), memos:[...memos.values()].map(m => ({...m, imgs:[]})), mistakes:[...mistakes.values()].map(m => ({...m, imgs:[]}))}, null, 2), `모의고사기록_${data.settings.year}.json`, 'application/json'),
   'export-csv': () => {
     const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
     const rows = [['시험','종류','회차','시행일','과목','원점수','표준점수','백분위','등급','맞은 문항','전체 문항','풀이 시간(분)']];
@@ -3779,6 +4064,7 @@ function importJson(file){
       if (!Array.isArray(d.exams)) throw new Error('형식 오류');
       if (!confirm(`불러온 파일의 시험 ${d.exams.length}개로 지금 기록을 바꿀까요? 현재 기록은 사라져요.`)) return;
       data = normalize(d); flush();
+      if (Array.isArray(d.mistakes)) for (const m of d.mistakes) if (m && m.id && !mistakes.has(m.id)) mxStore.save(normMx({...m, imgs:[]}));
       if (Array.isArray(d.memos)) for (const m of d.memos) if (m && m.id && !memos.has(m.id)) memoStore.save(normMemo({...m, imgs:[]}));
       if (d.notes && typeof d.notes === 'object') for (const [k, v] of Object.entries(d.notes)) if (findWrong(k) && v?.text){ const n = noteOf(k); n.text = v.text; store.setNote(k, n); }
       go({tab:'home', examId:null});
@@ -3829,7 +4115,7 @@ window.addEventListener('offline', () => { if (data) setSave('오프라인: 기�
 
 async function init(){
   loadMedia().then(() => { if (data && state.tab === 'timer') render(); });
-  if (mode === 'local'){ user = {email:'로컬 모드'}; await loadData(); await store.loadNotes(); await memoStore.load(); show('app'); render(); setSave(PREVIEW ? '미리보기 (저장 안 됨)' : '이 기기에 저장'); return; }
+  if (mode === 'local'){ user = {email:'로컬 모드'}; await loadData(); await store.loadNotes(); await memoStore.load(); await mxStore.load(); show('app'); render(); setSave(PREVIEW ? '미리보기 (저장 안 됨)' : '이 기기에 저장'); return; }
   try {
     const base = `https://www.gstatic.com/firebasejs/${FB_VER}`;
     const [appM, authM, fsM] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`), import(`${base}/firebase-firestore.js`)]);
@@ -3844,7 +4130,7 @@ async function init(){
     user = u;
     if (!u){ data = null; show('login'); return; }
     show('boot'); $('#boot').textContent = '기록을 불러오는 중…';
-    try { await loadData(); await store.loadNotes(); await memoStore.load(); show('app'); go({tab:'home', examId:null}); setSave(navigator.onLine ? '저장됨' : '오프라인: 기기에 보관 중'); }
+    try { await loadData(); await store.loadNotes(); await memoStore.load(); await mxStore.load(); show('app'); go({tab:'home', examId:null}); setSave(navigator.onLine ? '저장됨' : '오프라인: 기기에 보관 중'); }
     catch (err) {
       console.error(err);
       $('#boot').textContent = err?.code === 'permission-denied'
