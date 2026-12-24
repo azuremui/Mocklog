@@ -466,27 +466,7 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;border
 .favchip .fchip{border:0;background:none;padding-right:4px}
 .favx{font-size:16px;padding:2px 8px}
 
-/* 메모 */
-.homebar{gap:8px}
-.gearbtn{display:inline-flex;align-items:center;gap:5px}
-.gearbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.msplit{display:block}
-@media (min-width:700px) and (min-height:560px){ .msplit{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:18px;align-items:start} .mlist{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);max-height:calc(100dvh - 90px);overflow-y:auto} }
-.mitem{display:block;width:100%;border:0;background:var(--card);border-radius:14px;padding:12px 14px;margin:8px 0;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.mitem.on{box-shadow:inset 0 0 0 2px var(--ink)}
-.mitem b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mitem .snip{margin-top:2px}
-.mmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--sub);margin-top:6px}
-.mpin{color:var(--omr);font-weight:800}
-.medit textarea#mm-body{min-height:220px;font-size:16px;line-height:1.6}
-.mtool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.mtool select{width:auto;flex:1;min-width:120px}
-.mtool .btn{width:auto}
-.mck{display:flex;gap:8px;align-items:center;padding:4px 0}
-.mck input[type=text]{flex:1}
-.mck.done input[type=text]{text-decoration:line-through;color:var(--sub)}
-.mbox{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--card);flex:none;display:grid;place-items:center;color:transparent;font-weight:800;padding:0;cursor:pointer}
-.mck.done .mbox{background:var(--ink);border-color:var(--ink);color:var(--card)}
+/* 사진 묶음 (실수노트) */
 .mimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:6px}
 .mimgs figure{position:relative;margin:0;border-radius:10px;overflow:hidden;background:var(--field)}
 .mimgs img{display:block;width:100%;height:120px;object-fit:cover;cursor:zoom-in;background:#fff}
@@ -622,7 +602,7 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;border
       <button data-act="tab" data-tab="notes"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8.5h6"/></svg><span>오답노트</span></button>
       <button data-act="tab" data-tab="tt"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9 5v15M14.5 10v10M8 3v3M16 3v3"/></svg><span>시간표</span></button>
       <button data-act="tab" data-tab="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 3h4M18 6.5l1.5-1.5"/></svg><span>타이머</span></button>
-      <button data-act="tab" data-tab="memo"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12.5A.5.5 0 0 1 5.5 20V4a.5.5 0 0 1 .5-.5z"/><path d="M14.5 3.5V8h4.5M8.5 12h7M8.5 15.5h5"/></svg><span>메모</span></button>
+      <button data-act="tab" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>설정</span></button>
     </nav>
     <div class="sideuser" id="sideUser"></div>
   </aside>
@@ -636,7 +616,7 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;border
     <button data-act="tab" data-tab="notes"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8.5h6"/></svg>오답노트</button>
     <button data-act="tab" data-tab="tt"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9 5v15M14.5 10v10M8 3v3M16 3v3"/></svg>시간표</button>
     <button data-act="tab" data-tab="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 3h4M18 6.5l1.5-1.5"/></svg>타이머</button>
-    <button data-act="tab" data-tab="memo"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12.5A.5.5 0 0 1 5.5 20V4a.5.5 0 0 1 .5-.5z"/><path d="M14.5 3.5V8h4.5M8.5 12h7M8.5 15.5h5"/></svg>메모</button>
+    <button data-act="tab" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>설정</button>
   </nav>
 </div>
 
@@ -1362,7 +1342,7 @@ function renderHome(){
   if (state.editHome) return renderHomeEdit();
   const wide = isWide(), L = layout().filter(it => !it.hidden);
   const notice = PREVIEW ? `<div class="notice">미리보기 모드: 이 화면에서는 기록이 저장되지 않아요. 실제 앱에서는 정상적으로 저장돼요.</div>` : mode === 'local' ? `<div class="notice">지금은 로컬 모드라 이 브라우저에만 저장돼요. config.js에 Firebase 설정을 넣으면 로그인해서 어느 기기에서나 볼 수 있어요.</div>` : '';
-  const bar = `<div class="homebar"><button class="btn sm ghost" data-act="home-edit">카드 편집</button><button class="btn sm ghost gearbtn" data-act="tab" data-tab="settings" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>설정</span></button></div>`;
+  const bar = `<div class="homebar"><button class="btn sm ghost" data-act="home-edit">카드 편집</button></div>`;
   const cards = L.map(it => { const h = homeCard(it); return h && wide ? `<div class="${it.size === 'w' ? 'w2' : ''}">${h}</div>` : h; }).join('');
   if (!cards) return notice + bar + `<section class="card"><p class="sub" style="margin:0">보이는 카드가 없어요. 카드 편집에서 켜 주세요.</p></section>`;
   return notice + bar + (wide ? `<div class="hgrid">${cards}</div>` : cards);
@@ -1595,7 +1575,7 @@ function renderSettings(){
   h += `<section class="card"><h2>초기화</h2><p class="sub" style="margin:-6px 0 12px">시험 기록, 오답, 시간표, 모음집 중 골라서 한 번에 비울 수 있어요.</p><button class="btn danger" data-act="reset-open">기록 초기화</button></section>`;
   h += `<section class="card"><h2>계정</h2>`;
   h += mode === 'cloud'
-    ? `<p class="sub" style="margin:-6px 0 12px">${esc(user.email)}(으)로 로그인됨</p><button class="btn danger" data-act="logout">로그아웃</button>`
+    ? `<p class="sub" style="margin:-6px 0 12px">${esc(user.email)}(으)로 로그인됨</p><button class="btn ghost" data-act="pw-open" style="margin-bottom:8px">비밀번호 변경</button><button class="btn danger" data-act="logout">로그아웃</button>`
     : `<p class="sub" style="margin:-6px 0 0">로컬 모드로 실행 중이에요. 이 브라우저의 방문 기록·웹사이트 데이터를 지우면 기록도 사라지니 백업을 해 두세요.</p>`;
   h += `</section></div></div>`;
   return h;
@@ -2989,6 +2969,14 @@ function renderOv(){
   const k = state.ov.kind;
   const keep = el.scrollTop;
   if (k === 'reset'){ el.innerHTML = resetHtml(); return; }
+  if (k === 'pw'){ el.innerHTML = `<div class="sh-in"><div class="sh-top"><div><div class="fs-t1">비밀번호 변경</div><div class="fs-t2">${esc(user?.email || '')}</div></div><button class="fs-close" data-act="ov-close">닫기</button></div>
+    <section class="card">
+      <div class="field"><label class="f" for="pw-cur">현재 비밀번호</label><input id="pw-cur" type="password" autocomplete="current-password"></div>
+      <div class="field"><label class="f" for="pw-new">새 비밀번호 (6자 이상)</label><input id="pw-new" type="password" autocomplete="new-password"></div>
+      <div class="field"><label class="f" for="pw-new2">새 비밀번호 확인</label><input id="pw-new2" type="password" autocomplete="new-password" enterkeyhint="done"></div>
+      <p id="pwMsg" role="status" style="min-height:21px;margin:4px 0 10px;font-size:14px;color:var(--danger)"></p>
+      <button class="btn" data-act="pw-save">비밀번호 바꾸기</button>
+      <button class="linkbtn" data-act="pw-reset">현재 비밀번호가 기억나지 않아요 (재설정 메일 보내기)</button></section></div>`; $('#pw-cur')?.focus(); return; }
   if (k === 'mx'){ el.innerHTML = mxFormHtml(); hydrateImgs(el); return; }
   if (k === 'mxpdf'){ el.innerHTML = mxPdfHtml(); return; }
   if (k === 'planStart'){ el.innerHTML = planStartHtml(); return; }
@@ -3237,115 +3225,30 @@ async function makeMxPdf(o){
   o.busy = false; renderOv();
 }
 
-// ═════════════════════════ 메모 (기록 본문과 따로 저장) ═════════════════════════
-const memos = new Map();
-const normMemo = m => ({id:m.id, title:String(m.title || ''), body:String(m.body || ''), subj:m.subj || '', pinned:!!m.pinned,
-  checks:Array.isArray(m.checks) ? m.checks.filter(c => c && c.id).map(c => ({id:c.id, text:String(c.text || ''), done:!!c.done})) : [],
-  imgs:Array.isArray(m.imgs) ? m.imgs.filter(i => i && i.id) : [], createdAt:m.createdAt || Date.now(), updatedAt:m.updatedAt || Date.now()});
-const memoStore = {
-  async load(){
-    memos.clear();
-    try {
-      if (store.cloud()){
-        let snap; try { snap = await fb.F.getDocs(store.col('memos')); } catch { snap = await fb.F.getDocsFromCache(store.col('memos')); }
-        snap.forEach(d => memos.set(d.id, normMemo({...d.data(), id:d.id})));
-      } else (await idb.all('memos')).forEach(m => memos.set(m.id, normMemo(m)));
-    } catch (err) { console.warn('메모를 불러오지 못함', err); }
-  },
-  save(m){
-    memos.set(m.id, m);
-    const v = JSON.parse(JSON.stringify(m));
-    const pr = store.cloud() ? fb.F.setDoc(store.ref('memos', m.id), v) : idb.put('memos', v);
-    return Promise.resolve(pr).catch(err => { console.error(err); if (!PREVIEW) toast(err?.code === 'permission-denied' ? '메모 저장이 거부됐어요. 보안 규칙을 확인해 주세요.' : '메모를 저장하지 못했어요.'); });
-  },
-  del(id){
-    memos.delete(id);
-    const pr = store.cloud() ? fb.F.deleteDoc(store.ref('memos', id)) : idb.remove('memos', id);
-    return Promise.resolve(pr).catch(console.error);
-  },
-};
-let memoTimer = null, memoUndo = null;
-const curMemo = () => memos.get(state.memoId);
-function memoTouch(m, delay=600){ m.updatedAt = Date.now(); clearTimeout(memoTimer); memoTimer = setTimeout(() => { memoTimer = null; memoStore.save(m); refreshMemoList(); }, delay); }
-function flushMemo(){ if (memoTimer){ clearTimeout(memoTimer); memoTimer = null; const m = curMemo(); if (m) memoStore.save(m); } }
-const memoEmpty = m => !m.title.trim() && !m.body.trim() && !m.checks.length && !m.imgs.length;
-function leaveMemo(){
-  flushMemo();
-  const m = curMemo();
-  if (m && memoEmpty(m)) memoStore.del(m.id);
-  state.memoId = null;
-}
-function memoList(){
-  const q = (state.mq || '').trim().toLowerCase(), f = state.mSubj || '';
-  return [...memos.values()].filter(m => (!f || (f === '-' ? !m.subj : m.subj === f)) && (!q || [m.title, m.body, ...m.checks.map(c => c.text)].join(' ').toLowerCase().includes(q)))
-    .sort((a, b) => (b.pinned - a.pinned) || (b.updatedAt - a.updatedAt));
-}
-function memoItem(m){
-  const first = m.title.trim() || m.body.trim().split('\n')[0] || (m.checks[0]?.text) || '새 메모';
-  const rest = m.title.trim() ? m.body.trim() : m.body.trim().split('\n').slice(1).join(' ');
-  const d = new Date(m.updatedAt), dl = isoOf(d) === todayIso() ? clockTime(d) : `${d.getMonth() + 1}월 ${d.getDate()}일`;
-  const nDone = m.checks.filter(c => c.done).length;
-  return `<button class="mitem ${m.id === state.memoId ? 'on' : ''}" data-act="memo-open" data-id="${m.id}"><b>${m.pinned ? '<span class="mpin">📌 </span>' : ''}${esc(first)}</b>
-    ${rest ? `<span class="snip" style="display:-webkit-box">${esc(rest.slice(0, 120))}</span>` : ''}
-    <span class="mmeta"><span>${dl}</span>${m.subj ? `<span class="tag plain">${esc(subjName(m.subj))}</span>` : ''}${m.checks.length ? `<span>할 일 ${nDone}/${m.checks.length}</span>` : ''}${m.imgs.length ? `<span>사진 ${m.imgs.length}</span>` : ''}</span></button>`;
-}
-function memoListHtml(){
-  const L = memoList();
-  return L.length ? L.map(memoItem).join('') : `<p class="sub" style="margin:10px 4px">${memos.size ? '조건에 맞는 메모가 없어요.' : '아직 메모가 없어요. "새 메모"로 시작해 보세요.'}</p>`;
-}
-function refreshMemoList(){ const b = $('#memoList'); if (b){ b.innerHTML = memoListHtml(); } }
-function memoListPanel(){
-  const used = subjects().filter(s => [...memos.values()].some(m => m.subj === s.key));
-  return `<div class="row" style="gap:8px;margin:4px 0 8px"><input id="mm-q" type="search" placeholder="메모 검색" value="${esc(state.mq || '')}" autocomplete="off" aria-label="메모 검색"><button class="btn sm" data-act="memo-new" style="width:auto;white-space:nowrap">새 메모</button></div>
-    ${used.length ? `<div class="chipsrow"><button class="fchip ${!state.mSubj ? 'on' : ''}" data-act="memo-subj" data-s="">전체</button>${used.map(s => `<button class="fchip ${state.mSubj === s.key ? 'on' : ''}" data-act="memo-subj" data-s="${s.key}">${esc(s.name)}</button>`).join('')}<button class="fchip ${state.mSubj === '-' ? 'on' : ''}" data-act="memo-subj" data-s="-">태그 없음</button></div>` : ''}
-    <div id="memoList">${memoListHtml()}</div>`;
-}
-function memoEditor(m, wide){
-  return `${wide ? '' : `<button class="back" data-act="memo-back">‹ 메모 목록</button>`}
-    <section class="card medit">
-      <div class="mtool"><select id="mm-subj" aria-label="과목 태그"><option value="">과목 태그 없음</option>${subjects().map(s => `<option value="${s.key}" ${m.subj === s.key ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
-        <button class="btn sm ${m.pinned ? '' : 'ghost'}" data-act="memo-pin" aria-pressed="${m.pinned}">${m.pinned ? '고정됨' : '위로 고정'}</button>
-        <button class="btn sm danger" data-act="memo-del">삭제</button></div>
-      <input id="mm-title" value="${esc(m.title)}" placeholder="제목" autocomplete="off" aria-label="제목" style="font-size:18px;font-weight:700;margin-bottom:8px">
-      <textarea id="mm-body" placeholder="내용을 적어 보세요" aria-label="내용">${esc(m.body)}</textarea>
-    </section>
-    <section class="card"><h2>할 일</h2>
-      <div id="mm-checks">${m.checks.map(c => `<div class="mck ${c.done ? 'done' : ''}"><button class="mbox" data-act="mck-tog" data-id="${c.id}" aria-pressed="${c.done}" aria-label="완료 표시">✓</button>
-        <input type="text" data-mck="${c.id}" value="${esc(c.text)}" aria-label="할 일"><button class="x" data-act="mck-del" data-id="${c.id}" aria-label="할 일 지우기">×</button></div>`).join('')}</div>
-      <div class="row" style="gap:8px;margin-top:6px"><input id="mck-new" placeholder="할 일 추가" enterkeyhint="done" autocomplete="off" aria-label="새 할 일"><button class="btn sm ghost" data-act="mck-add" style="width:auto;flex:none;white-space:nowrap">추가</button></div>
-    </section>
-    <section class="card"><h2>사진</h2>
-      ${m.imgs.length ? `<div class="mimgs">${m.imgs.map(im => `<figure><img data-img="${im.id}" data-act="mimg-zoom" alt="메모 사진"><button class="x" data-act="mimg-del" data-id="${im.id}" aria-label="사진 지우기">×</button></figure>`).join('')}</div>` : ''}
-      <label class="btn ghost" style="display:block;text-align:center;margin-top:8px">사진 찍기 또는 고르기<input id="mm-img" type="file" accept="image/*" multiple hidden></label>
-    </section>
-    <p class="hint" style="text-align:center">적는 대로 자동 저장돼요.</p>`;
-}
-function renderMemo(){
-  const wide = isWide(), m = curMemo();
-  if (!wide && m) return memoEditor(m, false);
-  if (!wide) return memoListPanel();
-  return `<div class="msplit"><div class="mlist">${memoListPanel()}</div><div>${m ? memoEditor(m, true) : `<section class="card"><p class="sub" style="margin:0">왼쪽에서 메모를 고르거나 "새 메모"를 눌러 주세요.</p></section>`}</div></div>`;
-}
-async function addMemoImages(files){
-  const m = curMemo(); if (!m) return;
-  for (const f of files){
-    try {
-      const im = await loadImageFile(f), k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
-      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
-      const id = newId(); store.setImg(id, compress(c), {memoId:m.id}); m.imgs.push({id});
-    } catch { toast('사진 하나를 열지 못했어요.'); }
-  }
-  memoTouch(m, 0); render();
-}
+// 되돌리기 막대 (실수노트 삭제에서 사용)
 function showUndoBar(label, act){
   let bar = $('#undoBar');
   if (!bar){ bar = document.createElement('div'); bar.id = 'undoBar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
   bar.innerHTML = `<span>${esc(label)}</span><button data-act="${act}">되돌리기</button>`;
   requestAnimationFrame(() => bar.classList.add('show'));
 }
-function commitMemoUndo(){ if (!memoUndo) return; clearTimeout(memoUndo.timer); for (const im of memoUndo.m.imgs) store.delImg(im.id); memoUndo = null; $('#undoBar')?.classList.remove('show'); }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ flushMemo(); commitMemoUndo(); } });
+// 메모 기능을 없애면서, 예전에 저장된 메모와 사진을 계정에서 한 번 지움
+async function purgeMemos(){
+  if (data.settings.memosPurged) return;
+  try {
+    let list = [];
+    if (store.cloud()){
+      let snap; try { snap = await fb.F.getDocs(store.col('memos')); } catch { snap = await fb.F.getDocsFromCache(store.col('memos')); }
+      snap.forEach(d => list.push({id:d.id, ...d.data()}));
+    } else list = await idb.all('memos');
+    for (const m of list){
+      for (const im of (Array.isArray(m.imgs) ? m.imgs : [])) if (im?.id) store.delImg(im.id);
+      const pr = store.cloud() ? fb.F.deleteDoc(store.ref('memos', m.id)) : idb.remove('memos', m.id);
+      Promise.resolve(pr).catch(console.error);
+    }
+    data.settings.memosPurged = true; touch();
+  } catch (err) { console.warn('예전 메모 정리를 다음에 다시 시도해요', err); }
+}
 
 // ═════════════════════════ 그리기 ═════════════════════════
 function render(){
@@ -3366,8 +3269,7 @@ function render(){
       if (e) v.innerHTML = renderDetail(e, false);
       else { state.examId = null; v.innerHTML = renderExams(); }
     }
-  } else if (state.tab === 'memo'){ title = '메모'; v.innerHTML = renderMemo(); }
-  else { title = '설정'; v.innerHTML = `<button class="back" data-act="tab" data-tab="home">‹ 분석</button>` + renderSettings(); }
+  } else { title = '설정'; v.innerHTML = renderSettings(); }
   $('#title').textContent = title;
   $('#sideUser').textContent = mode === 'cloud' ? (user?.email || '') : '로컬 모드';
   const list = $('.elist'); if (list) list.scrollTop = listTop;
@@ -3390,9 +3292,6 @@ document.addEventListener('input', ev => {
   if (el.id === 'n-q'){ state.nq = el.value; const L = $('#n-list'); if (L){ L.innerHTML = colListHtml(); hydrateImgs(L); } return; }
   if (el.id === 'mx-q'){ state.mxq = el.value; const b = $('#mxList'); if (b){ const L = mxFiltered(); b.innerHTML = L.length ? L.map(mxCard).join('') : '<section class="card"><p class="sub" style="margin:0">검색 결과가 없어요.</p></section>'; hydrateImgs(b); } return; }
   if (state.mxf && ['mxf-what','mxf-comment','mxf-source'].includes(el.id)){ state.mxf[el.id.slice(4)] = el.value; return; }
-  if (el.id === 'mm-q'){ state.mq = el.value; refreshMemoList(); return; }
-  if (el.id === 'mm-title' || el.id === 'mm-body'){ const m = curMemo(); if (m){ m[el.id === 'mm-title' ? 'title' : 'body'] = el.value; memoTouch(m); } return; }
-  if (el.dataset.mck){ const m = curMemo(), c = m?.checks.find(x => x.id === el.dataset.mck); if (c){ c.text = el.value; memoTouch(m); } return; }
   if (el.id === 'ct-name' || el.id === 'ct-h' || el.id === 'ct-m'){ state.ctDraft = ctRead(); return; }
   if (el.id === 'wr-no'){ state.wr.no = el.value; return; }
   if (state.ttf && el.id && el.id.startsWith('tt-')){
@@ -3481,8 +3380,6 @@ document.addEventListener('change', ev => {
   else if (el.id === 'shotFile' && el.files[0]) startCrop(el.files[0]);
   else if (el.id === 'mxf-unit'){ state.mxf.unit = el.value; }
   else if (el.id === 'mxf-img' && el.files.length){ const fs = [...el.files]; el.value = ''; mxAddImages(fs); }
-  else if (el.id === 'mm-subj'){ const m = curMemo(); if (m){ m.subj = el.value; memoTouch(m, 0); } }
-  else if (el.id === 'mm-img' && el.files.length){ const fs = [...el.files]; el.value = ''; addMemoImages(fs); }
   else if (el.id === 'planFile' && el.files[0]){ const f = el.files[0]; el.value = ''; readPlanFile(f); }
 });
 document.addEventListener('keydown', ev => {
@@ -3494,8 +3391,8 @@ document.addEventListener('keydown', ev => {
   }
   if (ev.key === 'Enter' && (ev.target.id === 'wr-no' || ev.target.id === 'wr-note')){ ev.preventDefault(); ACT['add-wrong'](); }
   if (ev.key === 'Enter' && (ev.target.id === 'pw')) ACT.login();
-  if (ev.key === 'Enter' && ev.target.id === 'mck-new'){ ev.preventDefault(); ACT['mck-add'](); return; }
   if (ev.key === 'Enter' && ev.target.id === 'q-short'){ ev.preventDefault(); ACT['q-submit'](); return; }
+  if (ev.key === 'Enter' && ev.target.id === 'pw-new2'){ ev.preventDefault(); ACT['pw-save']($('[data-act="pw-save"]')); return; }
   if (ev.key === 'Escape' && state.ov){ closeOv(); return; }
   if (ev.key === 'Escape' && state.wn){ if (state.crop){ state.crop = null; renderSheet(); } else closeSheet(); return; }
   if (ev.key === 'Escape' && state.fs){ fsClose(); return; }
@@ -3566,29 +3463,32 @@ const ACT = {
     state.ov = {kind:'mxpdf', o:{title:`${bk.name}${sj ? ` ${sj.name}` : ''}${state.mxU ? ` ${state.mxU}` : ''}`, n:mxFiltered().length}}; renderOv();
   },
   'mxpdf-go': () => makeMxPdf(state.ov.o),
-  'memo-new': () => {
-    leaveMemo();
-    const m = normMemo({id:newId(), subj:state.mSubj && state.mSubj !== '-' ? state.mSubj : ''}); memos.set(m.id, m); state.memoId = m.id;
-    render(); setTimeout(() => $('#mm-body')?.focus(), 50);
+  'pw-open': () => { state.ov = {kind:'pw'}; renderOv(); },
+  'pw-save': async t => {
+    const msg = (x, ok=false) => { const m = $('#pwMsg'); if (m){ m.textContent = x; m.style.color = ok ? 'var(--ink)' : 'var(--danger)'; } };
+    const cur = $('#pw-cur').value, n1 = $('#pw-new').value, n2 = $('#pw-new2').value;
+    if (!cur){ msg('현재 비밀번호를 입력해 주세요.'); $('#pw-cur').focus(); return; }
+    if (n1.length < 6){ msg('새 비밀번호는 6자 이상이어야 해요.'); $('#pw-new').focus(); return; }
+    if (n1 !== n2){ msg('새 비밀번호 두 칸이 서로 달라요.'); $('#pw-new2').focus(); return; }
+    if (n1 === cur){ msg('지금 비밀번호와 다른 비밀번호를 넣어 주세요.'); return; }
+    const u = fb.auth?.currentUser; if (!u){ msg('로그인 상태를 확인할 수 없어요. 다시 로그인해 주세요.'); return; }
+    t.disabled = true; msg('바꾸는 중…', true);
+    try {
+      await fb.A.reauthenticateWithCredential(u, fb.A.EmailAuthProvider.credential(u.email, cur));
+      await fb.A.updatePassword(u, n1);
+      closeOv(); toast('비밀번호를 바꿨어요. 다른 기기에서는 새 비밀번호로 로그인해 주세요.');
+    } catch (err) {
+      t.disabled = false;
+      msg({'auth/invalid-credential':'현재 비밀번호가 맞지 않아요.', 'auth/wrong-password':'현재 비밀번호가 맞지 않아요.', 'auth/too-many-requests':'시도가 너무 많아요. 잠시 뒤 다시 해 주세요.',
+        'auth/weak-password':'새 비밀번호가 너무 쉬워요. 6자 이상으로 더 복잡하게 넣어 주세요.', 'auth/network-request-failed':'인터넷 연결을 확인해 주세요.',
+        'auth/requires-recent-login':'보안을 위해 로그아웃 후 다시 로그인한 다음 바꿔 주세요.'}[err?.code] || `비밀번호를 바꾸지 못했어요 (${err?.code || err?.message})`);
+    }
   },
-  'memo-open': t => { if (state.memoId === t.dataset.id) return; leaveMemo(); state.memoId = t.dataset.id; render(); if (!isWide()) window.scrollTo(0, 0); },
-  'memo-back': () => { leaveMemo(); render(); window.scrollTo(0, 0); },
-  'memo-subj': t => { state.mSubj = t.dataset.s; render(); },
-  'memo-pin': () => { const m = curMemo(); if (!m) return; m.pinned = !m.pinned; memoTouch(m, 0); render(); },
-  'memo-del': () => {
-    const m = curMemo(); if (!m) return;
-    if (!memoEmpty(m) && !confirm('이 메모를 지울까요?')) return;
-    clearTimeout(memoTimer); memoTimer = null; commitMemoUndo(); commitUndo();
-    memoStore.del(m.id); state.memoId = null; render();
-    if (memoEmpty(m)) return;
-    memoUndo = {m, timer:setTimeout(commitMemoUndo, 7000)}; showUndoBar('메모를 지웠어요.', 'memo-undo');
+  'pw-reset': async () => {
+    if (!confirm(`${user.email}(으)로 비밀번호 재설정 메일을 보낼까요?`)) return;
+    try { await fb.A.sendPasswordResetEmail(fb.auth, user.email); closeOv(); toast('재설정 메일을 보냈어요. 스팸함도 확인해 주세요.'); }
+    catch (err) { toast(err?.code === 'auth/too-many-requests' ? '시도가 너무 많아요. 잠시 뒤 다시 해 주세요.' : '메일을 보내지 못했어요. 인터넷 연결을 확인해 주세요.'); }
   },
-  'memo-undo': () => { if (!memoUndo) return; clearTimeout(memoUndo.timer); const m = memoUndo.m; memoUndo = null; $('#undoBar')?.classList.remove('show'); memoStore.save(m); state.memoId = m.id; render(); toast('되돌렸어요.'); },
-  'mck-add': () => { const m = curMemo(), inp = $('#mck-new'), v = (inp?.value || '').trim(); if (!m || !v) return; m.checks.push({id:newId(), text:v, done:false}); memoTouch(m, 0); render(); $('#mck-new')?.focus(); },
-  'mck-tog': t => { const m = curMemo(), c = m?.checks.find(x => x.id === t.dataset.id); if (!c) return; c.done = !c.done; memoTouch(m, 0); render(); },
-  'mck-del': t => { const m = curMemo(); if (!m) return; m.checks = m.checks.filter(x => x.id !== t.dataset.id); memoTouch(m, 0); render(); },
-  'mimg-zoom': t => t.closest('figure')?.classList.toggle('big'),
-  'mimg-del': t => { const m = curMemo(); if (!m || !confirm('이 사진을 지울까요?')) return; m.imgs = m.imgs.filter(x => x.id !== t.dataset.id); store.delImg(t.dataset.id); memoTouch(m, 0); render(); },
   'tm-main': () => { timer.running ? timerPause() : timerStart(); render(); },
   'tm-reset': () => {
     if (timer.running && !confirm('타이머를 초기화할까요?')) return;
@@ -3670,7 +3570,7 @@ const ACT = {
     if (sec == null && e.scores[k].laps?.length && confirm('문항별 기록도 함께 지울까요?')) e.scores[k].laps = [];
     touch(); syncWake(); render();
   },
-  tab: t => { if (state.tab === 'memo' && t.dataset.tab !== 'memo') leaveMemo(); state.esel = null; state.nsel = null; if (t.dataset.tab === 'notes' && state.tab === 'notes'){ state.colOpen = null; state.pick = null; } go({tab:t.dataset.tab, examId:null, editHome:false}); },
+  tab: t => { state.esel = null; state.nsel = null; if (t.dataset.tab === 'notes' && state.tab === 'notes'){ state.colOpen = null; state.pick = null; } go({tab:t.dataset.tab, examId:null, editHome:false}); },
   'home-edit': () => go({editHome:true}),
   'home-done': () => go({editHome:false}),
   'lay-move': t => {
@@ -4030,7 +3930,7 @@ const ACT = {
   'crop-undo': () => { state.crop.strokes.pop(); drawScan(); refreshEraserButtons(); },
   'crop-clear': () => { state.crop.strokes = []; drawScan(); refreshEraserButtons(); },
   'crop-save': t => saveCrop(t.dataset.kind),
-  'export-json': () => download(JSON.stringify({...data, notes:Object.fromEntries([...notes].filter(([, n]) => n.text.trim()).map(([k, n]) => [k, {text:n.text}])), memos:[...memos.values()].map(m => ({...m, imgs:[]})), mistakes:[...mistakes.values()].map(m => ({...m, imgs:[]}))}, null, 2), `모의고사기록_${data.settings.year}.json`, 'application/json'),
+  'export-json': () => download(JSON.stringify({...data, notes:Object.fromEntries([...notes].filter(([, n]) => n.text.trim()).map(([k, n]) => [k, {text:n.text}])), mistakes:[...mistakes.values()].map(m => ({...m, imgs:[]}))}, null, 2), `모의고사기록_${data.settings.year}.json`, 'application/json'),
   'export-csv': () => {
     const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
     const rows = [['시험','종류','회차','시행일','과목','원점수','표준점수','백분위','등급','맞은 문항','전체 문항','풀이 시간(분)']];
@@ -4065,7 +3965,6 @@ function importJson(file){
       if (!confirm(`불러온 파일의 시험 ${d.exams.length}개로 지금 기록을 바꿀까요? 현재 기록은 사라져요.`)) return;
       data = normalize(d); flush();
       if (Array.isArray(d.mistakes)) for (const m of d.mistakes) if (m && m.id && !mistakes.has(m.id)) mxStore.save(normMx({...m, imgs:[]}));
-      if (Array.isArray(d.memos)) for (const m of d.memos) if (m && m.id && !memos.has(m.id)) memoStore.save(normMemo({...m, imgs:[]}));
       if (d.notes && typeof d.notes === 'object') for (const [k, v] of Object.entries(d.notes)) if (findWrong(k) && v?.text){ const n = noteOf(k); n.text = v.text; store.setNote(k, n); }
       go({tab:'home', examId:null});
     } catch { alert('이 앱에서 내보낸 JSON 파일이 아니에요.'); }
@@ -4115,7 +4014,7 @@ window.addEventListener('offline', () => { if (data) setSave('오프라인: 기�
 
 async function init(){
   loadMedia().then(() => { if (data && state.tab === 'timer') render(); });
-  if (mode === 'local'){ user = {email:'로컬 모드'}; await loadData(); await store.loadNotes(); await memoStore.load(); await mxStore.load(); show('app'); render(); setSave(PREVIEW ? '미리보기 (저장 안 됨)' : '이 기기에 저장'); return; }
+  if (mode === 'local'){ user = {email:'로컬 모드'}; await loadData(); await store.loadNotes(); await mxStore.load(); purgeMemos(); show('app'); render(); setSave(PREVIEW ? '미리보기 (저장 안 됨)' : '이 기기에 저장'); return; }
   try {
     const base = `https://www.gstatic.com/firebasejs/${FB_VER}`;
     const [appM, authM, fsM] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`), import(`${base}/firebase-firestore.js`)]);
@@ -4130,7 +4029,7 @@ async function init(){
     user = u;
     if (!u){ data = null; show('login'); return; }
     show('boot'); $('#boot').textContent = '기록을 불러오는 중…';
-    try { await loadData(); await store.loadNotes(); await memoStore.load(); await mxStore.load(); show('app'); go({tab:'home', examId:null}); setSave(navigator.onLine ? '저장됨' : '오프라인: 기기에 보관 중'); }
+    try { await loadData(); await store.loadNotes(); await mxStore.load(); purgeMemos(); show('app'); go({tab:'home', examId:null}); setSave(navigator.onLine ? '저장됨' : '오프라인: 기기에 보관 중'); }
     catch (err) {
       console.error(err);
       $('#boot').textContent = err?.code === 'permission-denied'
