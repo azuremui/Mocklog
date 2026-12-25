@@ -498,6 +498,8 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;border
 .nseg button{font-size:13px;padding-left:2px;padding-right:2px;white-space:nowrap}
 @media (min-width:700px) and (min-height:560px){ .nseg button{font-size:14px} }
 
+body.viewer .pck{display:none}
+
 /* 회차별 성적표 */
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
@@ -668,6 +670,8 @@ function absGrade(kind, raw){
 
 // ═════════════════════════ 상태 ═════════════════════════
 const mode = window.FIREBASE_CONFIG ? 'cloud' : 'local';
+const SHARE_CODE = (location.hash.match(/^#share=([A-Za-z0-9]{16,64})$/) || [])[1] || null;
+const VIEWER = !!SHARE_CODE;   // 공유 링크로 연 보기 전용 화면
 const NOSLEEP_MP4 = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMzbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAl10cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHVbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABgG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAUBzdGJsAAAAwHN0c2QAAAAAAAAAAQAAALBhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANmF2Y0MBZAAK/+EAGWdkAAqscgRewEQAAAMABAAAAwAIPEiWEYABAAZo6EOPLIv9+PgAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAAC1AAAAtQAAAAGHN0dHMAAAAAAAAAAQAAAAIAAEAAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAIAAAABAAAAHHN0c3oAAAAAAAAAAAAAAAIAAALHAAAADQAAABRzdGNvAAAAAAAAAAEAAANjAAAAYnVkdGEAAABabWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2MC4xNi4xMDAAAAAIZnJlZQAAAtxtZGF0AAACrwYF//+r3EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NCByMzEwOCAzMWUxOWY5IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyMyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTEgcmVmPTE2IGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDM6MHgxMzMgbWU9dW1oIHN1Ym1lPTEwIHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTEgbWVfcmFuZ2U9MjQgY2hyb21hX21lPTEgdHJlbGxpcz0yIDh4OGRjdD0xIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PS0yIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTggYl9weXJhbWlkPTIgYl9hZGFwdD0yIGJfYmlhcz0wIGRpcmVjdD0zIHdlaWdodGI9MSBvcGVuX2dvcD0wIHdlaWdodHA9MiBrZXlpbnQ9MjUwIGtleWludF9taW49MSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTYwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAABBliIEAAt/+99M/zLLsmiWBAAAACUGaCC2IK//+8A==';
 const fb = {};
 let user = null, data = null, charts = [];
@@ -686,6 +690,7 @@ function defaultData(){
       collections:[],
       tt:null,
       plans:[],
+      share:null,
       mxUnits:{},
       timerCustom:null,
       layout:{phone:null, tablet:null},
@@ -712,6 +717,9 @@ function normalize(d){
   s.layout = {phone: normLayout(s.layout?.phone), tablet: normLayout(s.layout?.tablet)};
   s.tt = normTT(s.tt);
   s.plans = normPlans(s.plans);
+  { const sh = s.share && typeof s.share === 'object' ? s.share : {}, o = sh.opts || {};
+    s.share = {code:typeof sh.code === 'string' && /^[A-Za-z0-9]{16,64}$/.test(sh.code) ? sh.code : null, name:typeof sh.name === 'string' ? sh.name : '',
+      opts:{place:o.place !== false, teacher:o.teacher !== false, rounds:o.rounds !== false, plans:o.plans === true}}; }
   s.mxUnits = s.mxUnits && typeof s.mxUnits === 'object' && !Array.isArray(s.mxUnits) ? Object.fromEntries(Object.entries(s.mxUnits).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.filter(x => typeof x === 'string' && x.trim())])) : {};
   { const t = s.timerCustom && typeof s.timerCustom === 'object' ? s.timerCustom : {};
     const okMin = v => Number.isInteger(v) && v >= 1 && v <= 600;
@@ -832,7 +840,7 @@ const short = n => n.replace('학력평가','학평').replace('모의평가','�
 // ═════════════════════════ 저장 ═════════════════════════
 let saveTimer = null;
 function setSave(t, err=false){ const el = $('#savestate'); el.textContent = t; el.classList.toggle('err', err); }
-function touch(){ setSave('저장 대기…'); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700); }
+function touch(){ if (VIEWER) return; setSave('저장 대기…'); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700); scheduleShareSync(); }
 async function flush(){
   clearTimeout(saveTimer); saveTimer = null;
   if (!data) return;
@@ -1191,6 +1199,7 @@ const planChanged = pl => pl.original && JSON.stringify(planContent(pl)) !== JSO
 
 function planItemRow(pl, it, opts={}){
   const done = isDone(pl, it.no);
+  if (VIEWER) opts = {...opts, late:false};  // 보기 전용: 완료 상태는 공유되지 않으므로 체크·밀림 표시 없음
   return `<div class="plit ${done ? 'done' : ''}"><button class="pck" data-act="plan-done" data-id="${esc(pl.planId)}" data-no="${it.no}" aria-pressed="${done}" aria-label="${it.no}강 ${done ? '완료 취소' : '완료'}">✓</button>
     <div class="grow pt"><b>${it.no}강</b> <span class="sub">${esc(it.lecture)}</span>${opts.late ? '<span class="pltag">밀림</span>' : ''}${opts.from != null ? `<span class="pltag ink">${opts.from + 1}일차</span>` : ''}<div>${esc(it.title)}</div></div>
     <span class="pmin">${fmtM(vmin(pl, it.durationMin))}</span>
@@ -2452,7 +2461,8 @@ function classOn(c, iso){
 }
 function weekIsos(off = state.ttWeek || 0){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - d.getDay() + off * 7); return Array.from({length:7}, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return isoOf(x); }); }
 // 그 주에 보일 수업: 시작 전·종료된 수업은 빼고, 휴강은 남김
-function ttCellWeek(i, per, W){ return ttCell(i, per).map(c => ({c, o:classOn(c, W[i])})).filter(x => x.o.st === 'on' || x.o.st === 'off'); }
+const showRounds = () => !VIEWER || !!state.vOpts?.rounds;
+function ttCellWeek(i, per, W){ return ttCell(i, per).map(c => ({c, o:classOn(c, W[i])})).filter(x => x.o.st === 'on' || (x.o.st === 'off' && showRounds())); }
 function weekLabel(W){ const a = toDate(W[0]), b = toDate(W[6]); return `${a.getMonth() + 1}월 ${a.getDate()}일 – ${b.getMonth() !== a.getMonth() ? `${b.getMonth() + 1}월 ` : ''}${b.getDate()}일`; }
 const mdw = iso => { const d = toDate(iso); return `${d.getMonth() + 1}/${d.getDate()}(${TT_DAYS[d.getDay()]})`; };
 const ttTime = c => c.start && c.end ? `${c.start}–${c.end}` : (c.start || '');
@@ -2464,7 +2474,7 @@ function renderTT(){
   const view = state.ttView || 'week';
   let h = `<div class="seg" role="tablist" style="margin-top:4px"><button role="tab" class="${view === 'week' ? 'on' : ''}" aria-selected="${view === 'week'}" data-act="tt-view" data-v="week">주간</button><button role="tab" class="${view === 'month' ? 'on' : ''}" aria-selected="${view === 'month'}" data-act="tt-view" data-v="month">월간</button><button role="tab" class="${view === 'plan' ? 'on' : ''}" aria-selected="${view === 'plan'}" data-act="tt-view" data-v="plan">수강 계획</button></div>`;
   if (view === 'plan') return h + renderPlanView();
-  h += `<div class="ttbar"><button class="btn" data-act="tt-new">수업 추가</button>${view === 'week' ? `<button class="btn ghost" data-act="tt-img">이미지로 저장</button>` : ''}</div>`;
+  h += `<div class="ttbar"><button class="btn" data-act="tt-new">수업 추가</button>${view === 'week' ? `<button class="btn ghost" data-act="tt-img">이미지로 저장</button>` : ''}${mode === 'cloud' ? `<button class="btn ghost" data-act="share-open" style="flex:0 0 auto">${data.settings.share.code ? '공유 중' : '공유'}</button>` : ''}</div>`;
   return h + (view === 'month' ? renderCal() : renderWeek());
 }
 function renderWeek(){
@@ -2478,7 +2488,7 @@ function renderWeek(){
     if (pi === 1) h += band('점심');
     if (pi === 2) h += band('저녁');
     h += `<div class="tt-l">${label}</div>` + TT_DAYS.map((d, i) => `<div class="tt-c ${W[i] === tIso ? 'today' : ''}" role="cell" aria-label="${d}요일 ${label}">${ttCellWeek(i, per, W).map(({c, o}) => {
-      shown++; const dim = o.st !== 'on', tag = o.st === 'on' && o.n ? `${o.n}/${o.total}회` : o.st === 'off' ? '휴강' : '';
+      shown++; const dim = o.st !== 'on', tag = !showRounds() ? '' : o.st === 'on' && o.n ? `${o.n}/${o.total}회` : o.st === 'off' ? '휴강' : '';
       return `<button class="tt-k ${dim ? 'dim' : ''}" style="background:${c.color}" data-act="tt-edit" data-id="${c.id}" aria-label="${esc(c.subj)} ${esc(ttTime(c))} ${esc(ttWhere(c))} ${esc(c.teacher)} ${tag}">
         <b>${esc(c.subj)}</b><span class="t1">${esc(c.start)}</span><span class="t2">${esc(ttTime(c))}</span>${ttWhere(c) ? `<span class="w">${esc(ttWhere(c))}</span>` : ''}${c.teacher ? `<span class="w">${esc(c.teacher)} 선생님</span>` : ''}${tag ? `<span class="tag2">${tag}</span>` : ''}</button>`; }).join('')}</div>`).join('');
   });
@@ -2493,13 +2503,13 @@ function renderWeek(){
         <b>${esc(pl.subject)}</b><span>${nosLabel(dd.items)}</span><span class="w">${fmtM(dayMin(pl, dd))}${allDone ? ', 완료' : ''}</span></button>`; }).join('')}</div>`).join('');
   }
   h += `</div>`;
-  if (!t.classes.length) h += `<p class="sub" style="text-align:center;margin:14px 0">"수업 추가"로 학원이나 인강 수업을 등록해 보세요.</p>`;
+  if (!t.classes.length) h += `<p class="sub" style="text-align:center;margin:14px 0">${VIEWER ? '공유된 수업이 없어요.' : '"수업 추가"로 학원이나 인강 수업을 등록해 보세요.'}</p>`;
   else if (!shown) h += `<p class="sub" style="text-align:center;margin:14px 0">이 주에 진행되는 수업이 없어요.</p>`;
-  else if (!isWide()) h += `<p class="hint" style="text-align:center;margin:10px 0">수업을 누르면 학원·선생님 정보와 진행 회차를 보고 고칠 수 있어요.</p>`;
+  else if (!isWide() && !VIEWER) h += `<p class="hint" style="text-align:center;margin:10px 0">수업을 누르면 학원·선생님 정보와 진행 회차를 보고 고칠 수 있어요.</p>`;
   return h;
 }
 function calDay(iso){
-  const classes = data.settings.tt.classes.map(c => ({c, o:classOn(c, iso)})).filter(x => x.o.st === 'on' || x.o.st === 'off').sort((a, b) => (a.c.start || '').localeCompare(b.c.start || ''));
+  const classes = data.settings.tt.classes.map(c => ({c, o:classOn(c, iso)})).filter(x => x.o.st === 'on' || (x.o.st === 'off' && showRounds())).sort((a, b) => (a.c.start || '').localeCompare(b.c.start || ''));
   const exams = data.exams.filter(e => !e.loose && e.date === iso);
   const pls = plans().map(pl => ({pl, k:planIdx(pl, iso)})).filter(x => x.k >= 0 && x.k < x.pl.days.length && (x.pl.days[x.k].items.length || x.pl.days[x.k].type === 'buffer'));
   return {classes, exams, pls};
@@ -2530,7 +2540,7 @@ function renderCal(){
   h += exams.map(e => `<button class="tdrow" data-act="open" data-id="${e.id}"><i style="background:var(--omr)"></i><span class="grow"><b>${esc(examName(e))}</b><span class="sub">${esc(e.type)} 시험</span></span><span class="tdst">기록 보기 ›</span></button>`).join('');
   h += classes.map(({c, o}) => { const where = [ttWhere(c), c.teacher ? `${c.teacher} 선생님` : ''].filter(Boolean).join(', ');
     return `<button class="tdrow ${o.st === 'off' ? 'done' : ''}" data-act="tt-edit" data-id="${c.id}"><i style="background:${c.color}"></i><span class="grow"><b style="${o.st === 'off' ? 'text-decoration:line-through' : ''}">${esc(c.subj)}</b>
-      <span class="sub">${esc(ttTime(c))}${where ? `, ${esc(where)}` : ''}</span></span><span class="tdst">${o.st === 'off' ? '휴강' : o.n ? `${o.n} / ${o.total}회차` : ''}</span></button>`; }).join('');
+      <span class="sub">${esc(ttTime(c))}${where ? `, ${esc(where)}` : ''}</span></span><span class="tdst">${!showRounds() ? '' : o.st === 'off' ? '휴강' : o.n ? `${o.n} / ${o.total}회차` : ''}</span></button>`; }).join('');
   h += pls.map(({pl, k}) => { const dd = pl.days[k];
     return `<div style="margin-top:10px"><div class="plhead"><b>${esc(pl.subject)} 인강</b><span class="sub">${k + 1}일차</span>${dd.items.length ? `<span class="tot">${fmtM(dayMin(pl, dd))}</span>` : ''}</div>
       ${dd.type === 'buffer' ? `<p class="sub" style="margin:0">밀린 강의 채우는 날</p>${overdueBefore(pl, k).map(x => planItemRow(pl, x.it, {from:x.i})).join('')}` : dd.items.map(it => planItemRow(pl, it, {late:sel < todayIso() && !isDone(pl, it.no)})).join('')}</div>`; }).join('');
@@ -2972,6 +2982,7 @@ function renderOv(){
   const k = state.ov.kind;
   const keep = el.scrollTop;
   if (k === 'reset'){ el.innerHTML = resetHtml(); return; }
+  if (k === 'share'){ el.innerHTML = shareHtml(); return; }
   if (k === 'pw'){ el.innerHTML = `<div class="sh-in"><div class="sh-top"><div><div class="fs-t1">비밀번호 변경</div><div class="fs-t2">${esc(user?.email || '')}</div></div><button class="fs-close" data-act="ov-close">닫기</button></div>
     <section class="card">
       <div class="field"><label class="f" for="pw-cur">현재 비밀번호</label><input id="pw-cur" type="password" autocomplete="current-password"></div>
@@ -3261,8 +3272,81 @@ async function purgeMemos(){
   } catch (err) { console.warn('예전 메모 정리를 다음에 다시 시도해요', err); }
 }
 
+// ═════════════════════════ 시간표 공유 (보기 전용 링크) ═════════════════════════
+const shareUrl = code => `${location.origin}${location.pathname}#share=${code}`;
+function newShareCode(){ const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', b = crypto.getRandomValues(new Uint8Array(24)); return [...b].map(x => a[x % a.length]).join(''); }
+function sharePayload(){
+  const sh = data.settings.share, o = sh.opts;
+  const classes = data.settings.tt.classes.map(c => ({id:c.id, subj:c.subj, kind:o.place ? c.kind : '학원', place:o.place ? c.place : '', teacher:o.teacher ? c.teacher : '',
+    days:c.days, start:c.start, end:c.end, period:c.period, color:c.color, startDate:c.startDate || '', count:c.count ?? null, off:c.off || []}));
+  const pls = o.plans ? plans().map(pl => ({planId:pl.planId, title:pl.title, subject:pl.subject, playbackRate:pl.playbackRate, startDate:pl.startDate, excluded:[], days:cloneDays(pl.days)})) : [];
+  return {owner:user.uid, name:(sh.name || '').trim() || (user.email || '').split('@')[0], opts:o, tt:{classes}, plans:pls};
+}
+let shareTimer = null, lastShared = '';
+function scheduleShareSync(){ if (mode !== 'cloud' || !data?.settings.share?.code) return; clearTimeout(shareTimer); shareTimer = setTimeout(pushShare, 1500); }
+async function pushShare(force=false){
+  const code = data?.settings.share?.code; if (!code || !user?.uid) return;
+  const body = sharePayload(), key = JSON.stringify(body);
+  if (!force && key === lastShared) return;
+  lastShared = key;
+  try { await fb.F.setDoc(fb.F.doc(fb.db, 'shares', code), {...body, updatedAt:Date.now()}); }
+  catch (err) { console.error(err); lastShared = ''; toast(err?.code === 'permission-denied' ? '시간표 공유가 거부됐어요. 보안 규칙을 갱신했는지 확인해 주세요.' : '공유된 시간표를 갱신하지 못했어요.'); throw err; }
+}
+function shareHtml(){
+  const sh = data.settings.share, o = sh.opts, on = !!sh.code;
+  const item = (k, title, desc) => `<button class="pickrow ${o[k] ? 'on' : ''}" data-act="sh-opt" data-k="${k}" aria-pressed="${o[k]}"><span class="ck">${o[k] ? '✓' : ''}</span><span class="grow"><b>${title}</b><div class="sub">${desc}</div></span></button>`;
+  return `<div class="sh-in"><div class="sh-top"><div><div class="fs-t1">시간표 공유</div><div class="fs-t2">보기 전용 링크</div></div><button class="fs-close" data-act="ov-close">닫기</button></div>
+    ${on ? `<section class="card"><h2>공유 중</h2><input id="sh-url" value="${esc(shareUrl(sh.code))}" readonly aria-label="공유 링크" style="font-size:14px">
+      <div class="grid2" style="margin:8px 0 0"><button class="btn" data-act="sh-send">링크 보내기</button><button class="btn ghost" data-act="sh-copy">링크 복사</button></div>
+      <p class="hint" style="margin:8px 0 0">시간표를 고치면 공유된 화면도 자동으로 바뀌어요. 링크를 아는 사람은 누구나 볼 수 있으니 믿을 수 있는 사람에게만 보내 주세요.</p></section>` : ''}
+    <section class="card"><h2>공유할 내용</h2><p class="sub" style="margin:-6px 0 6px">과목과 시간은 항상 공유돼요.${on ? ' 바꾸면 바로 반영돼요.' : ''}</p>
+      ${item('place', '학원·인강 이름', '수업마다 적은 학원 이름이나 인강 사이트')}
+      ${item('teacher', '선생님 이름', '')}
+      ${item('rounds', '회차·휴강 표시', '"5/8회"와 휴강 날짜. 끄면 휴강한 날의 수업은 보이지 않아요')}
+      ${item('plans', '인강 수강 계획', '주간 시간표의 인강 줄과 월간 캘린더의 인강 표시 (완료 체크는 공유되지 않아요)')}
+      <div class="setlabel">표시할 이름</div><input id="sh-name" value="${esc(sh.name)}" placeholder="${esc((user?.email || '').split('@')[0])}" autocomplete="off" aria-label="표시할 이름">
+      <p class="hint" style="margin:6px 0 0">받는 사람 화면 위에 "○○의 시간표"로 보여요.</p></section>
+    ${on ? `<div class="grid2" style="margin:0"><button class="btn ghost" data-act="sh-renew">새 링크로 바꾸기</button><button class="btn danger" data-act="sh-stop">공유 중지</button></div>`
+         : `<button class="btn" data-act="sh-start">공유 링크 만들기</button>`}</div>`;
+}
+
+// ── 보기 전용 화면 ──
+function renderViewer(){
+  let el = $('#viewer');
+  if (!el){ el = document.createElement('div'); el.id = 'viewer'; document.body.appendChild(el); }
+  document.body.classList.add('viewer');
+  ['boot','login','app'].forEach(x => { const n = $('#' + x); if (n) n.hidden = true; });
+  const v = state.ttView === 'month' ? 'month' : 'week', up = state.vUpdated ? relTimeKo(state.vUpdated) : '';
+  el.innerHTML = `<header class="top"><h1>${esc(state.vName || '공유')}의 시간표</h1><span id="savestate">${up ? `${up} 업데이트` : ''}</span></header>
+    <main>${state.vMsg ? `<section class="card"><p style="margin:0">${esc(state.vMsg)}</p></section>` : `
+      <div class="seg" role="tablist"><button role="tab" class="${v === 'week' ? 'on' : ''}" data-act="tt-view" data-v="week">주간</button><button role="tab" class="${v === 'month' ? 'on' : ''}" data-act="tt-view" data-v="month">월간</button></div>
+      ${v === 'month' ? renderCal() : renderWeek()}
+      <p class="hint" style="text-align:center;margin:14px 0">보기 전용 시간표예요. 공유한 사람이 고치면 자동으로 바뀌어요.</p>`}</main>`;
+}
+function relTimeKo(ms){ const m = Math.round((Date.now() - ms) / 60000); if (m < 1) return '방금'; if (m < 60) return `${m}분 전`; if (m < 1440) return `${Math.floor(m / 60)}시간 전`; const d = new Date(ms); return `${d.getMonth() + 1}월 ${d.getDate()}일`; }
+const VIEW_ACTS = new Set(['tt-view', 'tt-week', 'tt-week0', 'cal-step', 'cal-today', 'cal-sel']);
+async function initViewer(){
+  $('#boot').textContent = '시간표를 불러오는 중…';
+  if (mode !== 'cloud'){ $('#boot').textContent = '이 앱에서는 공유 링크를 열 수 없어요.'; return; }
+  try {
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}`;
+    const [appM, fsM] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-firestore.js`)]);
+    const app = appM.initializeApp(window.FIREBASE_CONFIG);
+    Object.assign(fb, {F:fsM, db:fsM.getFirestore(app)});
+  } catch (err) { console.error(err); $('#boot').textContent = '시간표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; return; }
+  fb.F.onSnapshot(fb.F.doc(fb.db, 'shares', SHARE_CODE), snap => {
+    if (!snap.exists()){ data = normalize({v:1, settings:{}, exams:[]}); state.vMsg = '공유가 중지됐거나 없는 시간표예요. 공유한 사람에게 새 링크를 받아 주세요.'; state.vName = ''; renderViewer(); return; }
+    const d = snap.data();
+    data = normalize({v:1, settings:{tt:d.tt, plans:d.plans || []}, exams:[]});
+    Object.assign(state, {vMsg:'', vName:d.name || '', vOpts:d.opts || {}, vUpdated:d.updatedAt || 0});
+    renderViewer();
+  }, err => { console.error(err); state.vMsg = '시간표를 볼 수 없어요. 링크를 다시 확인해 주세요.'; renderViewer(); });
+  setInterval(() => { if (state.vUpdated){ const s2 = $('#viewer #savestate'); if (s2) s2.textContent = `${relTimeKo(state.vUpdated)} 업데이트`; } }, 60000);
+}
+
 // ═════════════════════════ 그리기 ═════════════════════════
 function render(){
+  if (VIEWER){ renderViewer(); return; }
   const keepY = window.scrollY;
   charts.forEach(c => c.destroy()); charts = [];
   const wide = isWide(), v = $('#view');
@@ -3293,7 +3377,7 @@ function render(){
   if (state.tab === 'home' && !state.editHome) layout().filter(it => !it.hidden && it.type === 'trend').forEach(drawTrend);
 }
 let wakeChecked = false;
-WIDE.addEventListener?.('change', () => { if (data && !$('#app').hidden) render(); });
+WIDE.addEventListener?.('change', () => { if (VIEWER && data){ renderViewer(); return; } if (data && !$('#app').hidden) render(); });
 function go(patch){ if ('examId' in patch && !('newSer' in patch)) state.newSer = false; Object.assign(state, patch); render(); window.scrollTo(0, 0); }
 
 // ═════════════════════════ 입력 처리 ═════════════════════════
@@ -3301,6 +3385,7 @@ document.addEventListener('input', ev => {
   const el = ev.target;
   if ((el.id === 'cropStr' || el.id === 'cropLight') && state.crop){ state.crop[el.id === 'cropStr' ? 'k' : 'light'] = Number(el.value); clearTimeout(scanTimer); scanTimer = setTimeout(drawScan, 40); return; }
   if (el.id === 'n-q'){ state.nq = el.value; const L = $('#n-list'); if (L){ L.innerHTML = colListHtml(); hydrateImgs(L); } return; }
+  if (el.id === 'sh-name'){ data.settings.share.name = el.value; touch(); return; }
   if (el.id === 'mx-q'){ state.mxq = el.value; const b = $('#mxList'); if (b){ const L = mxFiltered(); b.innerHTML = L.length ? L.map(mxCard).join('') : '<section class="card"><p class="sub" style="margin:0">검색 결과가 없어요.</p></section>'; hydrateImgs(b); } return; }
   if (state.mxf && ['mxf-what','mxf-comment','mxf-source'].includes(el.id)){ state.mxf[el.id.slice(4)] = el.value; return; }
   if (el.id === 'ct-name' || el.id === 'ct-h' || el.id === 'ct-m'){ state.ctDraft = ctRead(); return; }
@@ -3412,6 +3497,7 @@ document.addEventListener('keydown', ev => {
 });
 document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-act]'); if (!t) return;
+  if (VIEWER){ if (VIEW_ACTS.has(t.dataset.act)){ ACT[t.dataset.act]?.(t); renderViewer(); } return; }
   ACT[t.dataset.act]?.(t);
 });
 
@@ -3499,6 +3585,36 @@ const ACT = {
     if (!confirm(`${user.email}(으)로 비밀번호 재설정 메일을 보낼까요?`)) return;
     try { await fb.A.sendPasswordResetEmail(fb.auth, user.email); closeOv(); toast('재설정 메일을 보냈어요. 스팸함도 확인해 주세요.'); }
     catch (err) { toast(err?.code === 'auth/too-many-requests' ? '시도가 너무 많아요. 잠시 뒤 다시 해 주세요.' : '메일을 보내지 못했어요. 인터넷 연결을 확인해 주세요.'); }
+  },
+  'share-open': () => { state.ov = {kind:'share'}; renderOv(); },
+  'sh-opt': t => { const sh = data.settings.share; sh.opts[t.dataset.k] = !sh.opts[t.dataset.k]; touch(); renderOv(); },
+  'sh-start': async t => {
+    const sh = data.settings.share; sh.name = ($('#sh-name')?.value || '').trim(); t.disabled = true; t.textContent = '만드는 중…';
+    sh.code = newShareCode();
+    try { await pushShare(true); touch(); renderOv(); render(); toast('공유 링크를 만들었어요.'); }
+    catch { sh.code = null; renderOv(); }
+  },
+  'sh-send': async () => {
+    const url = shareUrl(data.settings.share.code);
+    if (navigator.share){ try { await navigator.share({title:'시간표', text:'내 시간표 링크예요.', url}); } catch {} }
+    else ACT['sh-copy']();
+  },
+  'sh-copy': async () => {
+    const url = shareUrl(data.settings.share.code);
+    try { await navigator.clipboard.writeText(url); toast('링크를 복사했어요.'); }
+    catch { const i = $('#sh-url'); i?.select(); toast('링크를 길게 눌러 복사해 주세요.'); }
+  },
+  'sh-renew': async () => {
+    if (!confirm('새 링크로 바꿀까요? 지금 링크로는 더 이상 볼 수 없게 돼요.')) return;
+    const sh = data.settings.share, old = sh.code; sh.code = newShareCode();
+    try { await pushShare(true); fb.F.deleteDoc(fb.F.doc(fb.db, 'shares', old)).catch(console.error); touch(); renderOv(); toast('새 링크를 만들었어요. 다시 보내 주세요.'); }
+    catch { sh.code = old; renderOv(); }
+  },
+  'sh-stop': async () => {
+    if (!confirm('공유를 멈출까요? 링크로 더 이상 볼 수 없게 돼요.')) return;
+    const sh = data.settings.share, old = sh.code; sh.code = null; lastShared = '';
+    fb.F.deleteDoc(fb.F.doc(fb.db, 'shares', old)).catch(err => { console.error(err); toast('공유를 멈추지 못했어요. 인터넷 연결을 확인해 주세요.'); });
+    touch(); renderOv(); render(); toast('공유를 멈췄어요.');
   },
   'tm-main': () => { timer.running ? timerPause() : timerStart(); render(); },
   'tm-reset': () => {
@@ -4024,6 +4140,7 @@ window.addEventListener('online', () => { if (pendingWrites) setSave('연결됨,
 window.addEventListener('offline', () => { if (data) setSave('오프라인: 기기에 보관 중'); });
 
 async function init(){
+  if (VIEWER){ initViewer(); return; }
   loadMedia().then(() => { if (data && state.tab === 'timer') render(); });
   if (mode === 'local'){ user = {email:'로컬 모드'}; await loadData(); await store.loadNotes(); await mxStore.load(); purgeMemos(); show('app'); render(); setSave(PREVIEW ? '미리보기 (저장 안 됨)' : '이 기기에 저장'); return; }
   try {
